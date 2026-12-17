@@ -9,12 +9,37 @@ function toast(s){if(typeof window.showToast==='function')window.showToast(s,'in
 async function call(name,data){const {getFunctions,httpsCallable}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js');return (await httpsCallable(getFunctions(),name)(data)).data;}
 function showRows(id,rows,mode){const el=$(id);if(!el)return;el.innerHTML=rows.slice(0,20).map(o=>`<tr><td>${esc(o.id.slice(-8).toUpperCase())}</td><td>${esc(o.customerName||o.customerId||'—')}</td><td>${(o.items||[]).map(i=>esc(i.name||i.productId)).join(', ')||'—'}</td><td>${money(o.total)}</td><td>${esc(statusLabel[o.status]||o.status||'—')}</td><td>${mode==='order'?`<select data-order="${esc(o.id)}"><option value="">Update status</option>${['order_accepted','picking_started','picking_completed','packing_started','packed','ready_for_pickup','picked_up','out_for_delivery','delivered','cancelled'].map(s=>`<option value="${s}">${statusLabel[s]}</option>`).join('')}</select>`:'—'}</td></tr>`).join('')||'<tr><td colspan="6">No live records yet.</td></tr>';}
 function setStat(id,val){const e=$(id);if(e)e.textContent=val;}
+async function setupStoreOnboarding(profile){
+ const section=$('store-management');if(!section)return;
+ const storeNav=document.querySelector('[data-page="stores"]');
+ if(profile.role!=='admin'){section.hidden=true;if(storeNav)storeNav.hidden=true;return;}
+ section.hidden=false;
+ const form=$('store-onboarding-form'),message=$('store-onboarding-message'),tbody=$('official-stores-table');
+ const {app}=await import('../firebase/client.js');
+ const {getFunctions,httpsCallable}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js');
+ const functions=getFunctions(app),listStores=httpsCallable(functions,'listOfficialStores'),addStore=httpsCallable(functions,'addOfficialStore');
+ const loadStores=async()=>{
+  tbody.innerHTML='<tr><td colspan="5">Loading stores…</td></tr>';
+  try{const result=await listStores({}),stores=result.data.stores||[];tbody.innerHTML=stores.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.address)}</td><td>${Number(s.lat).toFixed(5)}, ${Number(s.lng).toFixed(5)}</td><td>${Number(s.serviceRadiusKm)} km</td><td>${s.active?'Serviceable':'Inactive'}</td></tr>`).join('')||'<tr><td colspan="5">No official stores have been added.</td></tr>';}
+  catch(error){tbody.innerHTML=`<tr><td colspan="5">${esc(error.message||'Could not load stores.')}</td></tr>`;}
+ };
+ await loadStores();
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();const data=Object.fromEntries(new FormData(form));
+  data.lat=Number(data.lat);data.lng=Number(data.lng);data.serviceRadiusKm=Number(data.serviceRadiusKm);
+  const button=form.querySelector('button[type="submit"]');button.disabled=true;message.textContent='Adding the official store…';
+  try{await addStore(data);message.textContent='Store added. Its coverage area is now eligible to be serviceable.';form.reset();form.elements.serviceRadiusKm.value='5';await loadStores();}
+  catch(error){message.textContent=error.message||'Store could not be added.';}
+  finally{button.disabled=false;}
+ });
+}
 async function boot(){
  if(!auth){toast('Firebase is not configured. Add your project values in firebase/config.js.');return;}
  const {onAuthStateChanged}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
  onAuthStateChanged(auth,async user=>{
   if(!user){document.body.dataset.auth='required';const panel=document.createElement('div');panel.className='config-notice';panel.innerHTML='<b>Staff sign-in required</b><p>Use an approved staff account to access live operations.</p><button id="staff-login">Sign in by phone</button>';document.querySelector('.main')?.prepend(panel);panel.querySelector('button').onclick=async()=>{const phone=prompt('Phone number with country code');if(!phone)return;const {requestPhoneCode,confirmPhoneCode}=await import('./auth.js');await requestPhoneCode(phone);const code=prompt('Verification code');if(code)await confirmPhoneCode(code);};return;}
   const profile=await currentProfile();if(!profile||profile.role!==role&&profile.role!=='admin'){toast('This account does not have access to this dashboard.');return;}
+  await setupStoreOnboarding(profile);
   document.querySelectorAll('tbody[id]').forEach(el=>el.innerHTML='<tr><td colspan="8">Loading live records…</td></tr>');
   let orders=[],inventory=[],deliveries=[];
   const render=()=>{

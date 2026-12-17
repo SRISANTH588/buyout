@@ -9,6 +9,7 @@ export async function requestPhoneCode(phone, container="recaptcha-container") {
 export async function confirmPhoneCode(code) {
   if (!confirmation) throw new Error("Request a verification code first.");
   const result=await confirmation.confirm(code);
-  await fb.setDoc(fb.doc(db,"users",result.user.uid),{uid:result.user.uid,phone:result.user.phoneNumber,role:"customer",updatedAt:fb.serverTimestamp()},{merge:true});
+  const profileRef=fb.doc(db,"users",result.user.uid),profile=await fb.getDoc(profileRef);
+  await fb.setDoc(profileRef,{uid:result.user.uid,phone:result.user.phoneNumber,...(!profile.exists()?{role:"customer"}:{}),updatedAt:fb.serverTimestamp()},{merge:true});
   return result.user;
 }

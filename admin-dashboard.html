@@ -28,7 +28,7 @@
     <div class="nav-item" data-page="revenue"><i class="fas fa-indian-rupee-sign"></i> Revenue</div>
     <div class="nav-item" data-page="payouts"><i class="fas fa-wallet"></i> Payouts</div>
     <div class="nav-section">Operations</div>
-    <div class="nav-item" data-page="stores"><i class="fas fa-store"></i> Store Access</div>
+    <div class="nav-item" data-page="stores" onclick="document.getElementById('store-management').scrollIntoView({behavior:'smooth'})"><i class="fas fa-store"></i> Store Access</div>
     <div class="nav-item" data-page="partners"><i class="fas fa-motorcycle"></i> Partners</div>
     <div class="nav-item" data-page="vendors"><i class="fas fa-truck"></i> Vendors</div>
     <div class="nav-section">System</div>
@@ -198,6 +198,28 @@
     </div>
 
   </div>
+
+  <section class="page" id="store-management" hidden style="padding:0 24px 32px">
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="fas fa-store"></i> Official store onboarding</span></div>
+      <div class="card-body">
+        <p style="margin-bottom:16px;color:var(--text2)">Only stores added here can make their delivery areas serviceable. Add the store’s map coordinates and coverage radius.</p>
+        <form id="store-onboarding-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end">
+          <label>Store name<input name="name" required maxlength="100" placeholder="BUYIT Jubilee Hills"/></label>
+          <label>Address<input name="address" required maxlength="240" placeholder="Street, area, city"/></label>
+          <label>Latitude<input name="lat" required type="number" step="any" min="-90" max="90" placeholder="17.4326"/></label>
+          <label>Longitude<input name="lng" required type="number" step="any" min="-180" max="180" placeholder="78.4071"/></label>
+          <label>Delivery radius (km)<input name="serviceRadiusKm" required type="number" step="0.1" min="0.1" max="50" value="5"/></label>
+          <button class="btn btn-primary" type="submit"><i class="fas fa-plus"></i> Officially add store</button>
+        </form>
+        <p id="store-onboarding-message" role="status" style="margin-top:12px"></p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="card-header"><span class="card-title">Officially listed stores</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Store</th><th>Address</th><th>Coordinates</th><th>Service radius</th><th>Status</th></tr></thead><tbody id="official-stores-table"><tr><td colspan="5">Sign in as an administrator to manage stores.</td></tr></tbody></table></div>
+    </div>
+  </section>
 </div>
 
 <!-- Dashboard is backed by authenticated Firebase subscriptions. -->

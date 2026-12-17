@@ -331,6 +331,10 @@ tr:hover td { background: var(--bg); }
 .form-select { appearance: none; cursor: pointer; }
 
 /* ── TABS ── */
+#store-management label { display: flex; flex-direction: column; gap: 6px; color: var(--text2); font-size: .75rem; font-weight: 700; }
+#store-management input { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
+#store-management input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+#store-management .btn { justify-content: center; min-height: 40px; }
 .tabs { display: flex; gap: 4px; background: var(--bg3); padding: 4px; border-radius: 10px; margin-bottom: 20px; border: 1px solid var(--border); }
 .tab { padding: 8px 16px; border-radius: 7px; font-size: 0.82rem; font-weight: 700; cursor: pointer; color: var(--text2); transition: all 0.15s; border: none; background: none; font-family: inherit; }
 .tab.active { background: var(--card); color: var(--green); box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid var(--border); }

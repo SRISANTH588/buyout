@@ -8,6 +8,7 @@ service cloud.firestore {
   function assignedRider(id){return role('rider') && resource.data.riderId == request.auth.uid;}
   match /users/{uid} { allow read: if signed() && (request.auth.uid==uid || admin()); allow create: if signed() && request.auth.uid==uid && request.resource.data.role=='customer'; allow update: if signed() && request.auth.uid==uid && request.resource.data.role==resource.data.role; allow delete: if admin(); }
   match /products/{id} { allow read: if resource.data.active==true || admin() || role('storeManager'); allow write: if admin(); }
+  match /stores/{id} { allow read: if resource.data.active==true || admin(); allow write: if false; }
   match /categories/{id} { allow read: if true; allow write: if admin(); }
   match /brands/{id} { allow read: if true; allow write: if admin(); }
   match /productVariants/{id} { allow read: if true; allow write: if admin(); }

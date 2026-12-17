@@ -37,7 +37,7 @@
     <div class="loc-deliver">Deliver to</div>
     <div class="loc-place">
       <i class="fas fa-location-dot"></i>
-      <span id="location-text">Hyderabad, Telangana</span>
+      <span id="location-text">Not serviceable</span>
       <i class="fas fa-chevron-down"></i>
     </div>
   </div>
@@ -86,24 +86,13 @@
 <!-- LOCATION MODAL -->
 <div class="modal-overlay" id="location-modal" onclick="closeModalOutside(event,'location-modal')">
   <div class="modal-box">
-    <button class="modal-close" onclick="closeModal('location-modal')"><i class="fas fa-xmark"></i></button>
+    <button class="modal-close" aria-label="Close location prompt" onclick="skipLocation()"><i class="fas fa-xmark"></i></button>
     <div class="modal-icon-header"><i class="fas fa-location-dot"></i></div>
-    <h3>Select your location</h3>
-    <p class="modal-sub">We'll show you products available in your area</p>
-    <div class="modal-search-wrap">
-      <i class="fas fa-magnifying-glass"></i>
-      <input type="text" id="location-input" placeholder="Search area, street, landmark..."/>
-    </div>
-    <p class="modal-section-label">POPULAR AREAS</p>
-    <div class="location-chips">
-      <div class="loc-chip" onclick="setLocation('Banjara Hills, Hyderabad')">Banjara Hills</div>
-      <div class="loc-chip" onclick="setLocation('Jubilee Hills, Hyderabad')">Jubilee Hills</div>
-      <div class="loc-chip" onclick="setLocation('Gachibowli, Hyderabad')">Gachibowli</div>
-      <div class="loc-chip" onclick="setLocation('Kondapur, Hyderabad')">Kondapur</div>
-      <div class="loc-chip" onclick="setLocation('Madhapur, Hyderabad')">Madhapur</div>
-      <div class="loc-chip" onclick="setLocation('Kukatpally, Hyderabad')">Kukatpally</div>
-    </div>
-    <button class="btn-primary" onclick="confirmLocation()"><i class="fas fa-location-crosshairs"></i> Use Current Location</button>
+    <h3>Choose your delivery location</h3>
+    <p class="modal-sub">Allow location access to check whether an officially listed BUYIT store serves you.</p>
+    <p id="location-service-status" class="location-service-status" aria-live="polite">Serviceability is not confirmed. We only serve areas covered by a store added by BUYIT.</p>
+    <button class="btn-primary" onclick="requestCustomerLocation()"><i class="fas fa-location-crosshairs"></i> Use my location</button>
+    <button class="location-skip" onclick="skipLocation()">Skip for now</button>
   </div>
 </div>
 

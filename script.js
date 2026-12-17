@@ -217,8 +217,10 @@ function toggleCart() {
 
 function checkout() {
   if (!Object.keys(cart).length) return;
+  if (!customerCoordinates) { setServiceStatus("Select a serviceable location before placing an order.","unserviceable"); openModal("location-modal"); return; }
   if (!firebaseAuth?.currentUser) { openModal("login-modal"); return; }
-  import("./services/orders.js").then(({placeOrder})=>placeOrder(Object.values(cart).map(p=>({id:p.id,qty:p.qty})),deliveryAddress)).then(order=>{
+  const orderAddress={...deliveryAddress,...customerCoordinates};
+  import("./services/orders.js").then(({placeOrder})=>placeOrder(Object.values(cart).map(p=>({id:p.id,qty:p.qty})),orderAddress)).then(order=>{
     document.getElementById("cart-drawer").classList.remove("open");
     document.getElementById("cart-overlay").classList.remove("open");
     document.getElementById("order-num").textContent=order.orderId.slice(-8).toUpperCase();
@@ -273,11 +275,68 @@ function applyFilters() {
   renderProducts(list);
 }
 
-function setLocation(val) { document.getElementById("location-input").value = val; }
-
-function confirmLocation() {
-  const val = document.getElementById("location-input").value.trim();
-  if (val) { document.getElementById("location-text").textContent = val; closeModal("location-modal"); }
+let customerCoordinates = null;
+let activeServiceStores = [];
+let serviceStoresLoaded = false;
+let pendingLocationCoordinates = null;
+function setServiceStatus(message, state="") {
+  const status=document.getElementById("location-service-status");
+  if (!status) return;
+  status.textContent=message;
+  status.classList.toggle("is-serviceable",state==="serviceable");
+  status.classList.toggle("is-unserviceable",state==="unserviceable");
+}
+function distanceKm(a,b) {
+  const rad=n=>n*Math.PI/180, dLat=rad(b.lat-a.lat), dLng=rad(b.lng-a.lng);
+  const h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;
+  return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
+}
+function assessServiceability(coords) {
+  if(!serviceStoresLoaded){pendingLocationCoordinates=coords;setServiceStatus("Checking which BUYIT stores serve your location…");return;}
+  pendingLocationCoordinates=null;
+  const covered=activeServiceStores.some(store=>{
+    const lat=Number(store.lat),lng=Number(store.lng);
+    return store.active===true&&Number.isFinite(lat)&&Number.isFinite(lng)&&
+      distanceKm(coords,{lat,lng})<=Number(store.serviceRadiusKm||5);
+  });
+  const label=`${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`;
+  document.getElementById("location-text").textContent=covered?"Location confirmed":"Not serviceable";
+  if (covered) {
+    localStorage.setItem("buyit-customer-location",JSON.stringify(coords));
+    setServiceStatus("Great news! An officially listed BUYIT store serves your location.","serviceable");
+    window.setTimeout(()=>closeModal("location-modal"),1500);
+  } else {
+    localStorage.removeItem("buyit-customer-location");
+    setServiceStatus("Sorry, BUYIT is not serviceable at this location yet. We’ll update coverage when a store is officially added.","unserviceable");
+  }
+  customerCoordinates=covered?coords:null;
+  if(!covered) document.getElementById("location-text").setAttribute("aria-label",`Not serviceable near ${label}`);
+}
+function requestCustomerLocation() {
+  if(!navigator.geolocation){setServiceStatus("Location access is not supported by this browser. You can skip for now.","unserviceable");return;}
+  setServiceStatus("Waiting for location permission…");
+  navigator.geolocation.getCurrentPosition(position=>{
+    assessServiceability({lat:position.coords.latitude,lng:position.coords.longitude});
+  },error=>{
+    const message=error.code===1?"Location permission was denied. You can enable it in browser settings or skip for now.":"Could not get your location. Please try again or skip for now.";
+    setServiceStatus(message,"unserviceable");
+  },{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
+}
+function skipLocation() {
+  document.getElementById("location-text").textContent="Not serviceable";
+  setServiceStatus("Location skipped. Serviceability is not confirmed; choose a location before ordering.","unserviceable");
+  closeModal("location-modal");
+}
+function beginLocationSetup() {
+  const saved=localStorage.getItem("buyit-customer-location");
+  if(saved){checkSavedLocation();return;}
+  openModal("location-modal");
+}
+function checkSavedLocation() {
+  try {
+    const coords=JSON.parse(localStorage.getItem("buyit-customer-location")||"null");
+    if(coords&&Number.isFinite(coords.lat)&&Number.isFinite(coords.lng)) assessServiceability(coords);
+  } catch { localStorage.removeItem("buyit-customer-location"); }
 }
 
 function sendOTP() {
@@ -321,6 +380,7 @@ if (launchSplash) {
     if (event.persisted) playLaunchSplash();
   });
 }
+window.setTimeout(beginLocationSetup,2750);
 
 renderProducts(products);
 
@@ -329,13 +389,21 @@ renderProducts(products);
 if (location.protocol !== "file:") {
   import("./firebase/config.js").then(async config=>{
     isFirebaseConfigured=config.isFirebaseConfigured;
-    if(!isFirebaseConfigured) return;
+    if(!isFirebaseConfigured) { serviceStoresLoaded=true;if(pendingLocationCoordinates)assessServiceability(pendingLocationCoordinates);return; }
     const client=await import("./firebase/client.js");
     firebaseAuth=client.auth;
+    const coverage=await import("./services/serviceability.js");
+    coverage.subscribeActiveStores(stores=>{
+      activeServiceStores=stores;serviceStoresLoaded=true;
+      if(pendingLocationCoordinates)assessServiceability(pendingLocationCoordinates);
+      else if(localStorage.getItem("buyit-customer-location"))checkSavedLocation();
+    },error=>{console.error("Store coverage could not be loaded",error);serviceStoresLoaded=true;activeServiceStores=[];if(pendingLocationCoordinates)assessServiceability(pendingLocationCoordinates);});
     const catalog=await import("./services/catalog.js");
     catalogUnsubscribe=catalog.subscribeProducts(remote=>{
       products=remote.map(p=>({id:p.id,emoji:p.emoji||"🛍️",category:p.category||"all",weight:p.variantLabel||p.unit||"1 pack",mrp:p.mrp??p.price,disc:p.discountPercent||0,...p}));
       applyFilters();
     },error=>console.error("Product subscription failed",error));
   }).catch(error=>console.warn("Live catalogue unavailable; showing the local browsing catalogue.",error));
+} else {
+  serviceStoresLoaded=true;
 }
