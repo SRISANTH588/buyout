@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BUYIT – Admin Dashboard</title>
+<link rel="stylesheet" href="dashboard.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-box">B</div>
+    <div class="logo-info">
+      <span class="logo-name">BUYIT</span>
+      <span class="logo-role">Admin Panel</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" data-page="overview"><i class="fas fa-chart-pie"></i> Overview</div>
+    <div class="nav-item" data-page="orders"><i class="fas fa-bag-shopping"></i> Orders <span class="nav-badge" id="sb-orders">0</span></div>
+    <div class="nav-item" data-page="users"><i class="fas fa-users"></i> Users</div>
+    <div class="nav-item" data-page="products"><i class="fas fa-box"></i> Products</div>
+    <div class="nav-section">Finance</div>
+    <div class="nav-item" data-page="revenue"><i class="fas fa-indian-rupee-sign"></i> Revenue</div>
+    <div class="nav-item" data-page="payouts"><i class="fas fa-wallet"></i> Payouts</div>
+    <div class="nav-section">Operations</div>
+    <div class="nav-item" data-page="stores"><i class="fas fa-store"></i> Store Access</div>
+    <div class="nav-item" data-page="partners"><i class="fas fa-motorcycle"></i> Partners</div>
+    <div class="nav-item" data-page="vendors"><i class="fas fa-truck"></i> Vendors</div>
+    <div class="nav-section">System</div>
+    <div class="nav-item" data-page="settings"><i class="fas fa-gear"></i> Settings</div>
+    <div class="nav-item" data-page="logs"><i class="fas fa-terminal"></i> Logs <span class="nav-badge yellow" id="sb-alerts">0</span></div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">SA</div>
+      <div class="user-info">
+        <div class="user-name">Super Admin</div>
+        <div class="user-email">admin@buyit.in</div>
+      </div>
+      <i class="fas fa-ellipsis-vertical"></i>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <span class="topbar-title">Admin Dashboard</span>
+    <div class="topbar-search">
+      <i class="fas fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search orders, users, products..."/>
+    </div>
+    <div class="topbar-actions">
+      <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+      <span style="font-size:0.78rem;color:var(--text2)" id="live-clock"></span>
+      <div class="icon-btn" onclick="showToast('3 new alerts','warning')"><i class="fas fa-bell"></i><div class="notif-dot"></div></div>
+      <div class="icon-btn" onclick="location.href='index.html'"><i class="fas fa-arrow-up-right-from-square"></i></div>
+    </div>
+  </header>
+
+  <div class="page" id="main-page">
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:var(--green-bg);color:var(--green)"><i class="fas fa-indian-rupee-sign"></i></div>
+          <span class="stat-change up" id="rev-change">+0%</span>
+        </div>
+        <div class="stat-value" id="stat-revenue">₹0</div>
+        <div class="stat-label">Total Revenue Today</div>
+        <div class="stat-sub" id="stat-rev-sub">Loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:var(--blue-bg);color:var(--blue)"><i class="fas fa-bag-shopping"></i></div>
+          <span class="stat-change up" id="ord-change">+0%</span>
+        </div>
+        <div class="stat-value" id="stat-orders">0</div>
+        <div class="stat-label">Total Orders Today</div>
+        <div class="stat-sub" id="stat-ord-sub">Loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:var(--purple-bg);color:var(--purple)"><i class="fas fa-users"></i></div>
+          <span class="stat-change up">+12%</span>
+        </div>
+        <div class="stat-value" id="stat-users">0</div>
+        <div class="stat-label">Active Users</div>
+        <div class="stat-sub" id="stat-usr-sub">Loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:var(--yellow-bg);color:var(--yellow)"><i class="fas fa-motorcycle"></i></div>
+          <span class="stat-change up">+5%</span>
+        </div>
+        <div class="stat-value" id="stat-partners">0</div>
+        <div class="stat-label">Active Delivery Partners</div>
+        <div class="stat-sub" id="stat-par-sub">Loading...</div>
+      </div>
+    </div>
+
+    <div class="grid-2-1">
+      <!-- LIVE ORDERS -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-bolt"></i> Live Orders</span>
+          <div class="card-actions">
+            <span class="badge badge-green"><span class="live-dot" style="width:6px;height:6px;display:inline-block;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;margin-right:4px"></span>Live</span>
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Exported orders CSV','success')"><i class="fas fa-download"></i> Export</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Amount</th><th>Store</th><th>Partner</th><th>Status</th><th>Time</th></tr>
+            </thead>
+            <tbody id="orders-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ALERTS -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-triangle-exclamation"></i> Alerts</span>
+          <span class="badge badge-red" id="alert-count">0</span>
+        </div>
+        <div class="card-body" id="alerts-list" style="padding:12px"></div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <!-- REVENUE CHART -->
+      <div class="card">
+        <div class="card-header"><span class="card-title"><i class="fas fa-chart-bar"></i> Revenue (7 days)</span></div>
+        <div class="card-body">
+          <div class="mini-chart" id="rev-chart"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px">
+            <span style="font-size:0.68rem;color:var(--text3)">Mon</span>
+            <span style="font-size:0.68rem;color:var(--text3)">Tue</span>
+            <span style="font-size:0.68rem;color:var(--text3)">Wed</span>
+            <span style="font-size:0.68rem;color:var(--text3)">Thu</span>
+            <span style="font-size:0.68rem;color:var(--text3)">Fri</span>
+            <span style="font-size:0.68rem;color:var(--text3)">Sat</span>
+            <span style="font-size:0.68rem;color:var(--text3)">Sun</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDER STATUS -->
+      <div class="card">
+        <div class="card-header"><span class="card-title"><i class="fas fa-chart-donut"></i> Order Status</span></div>
+        <div class="card-body">
+          <div id="status-breakdown"></div>
+        </div>
+      </div>
+
+      <!-- TOP STORES -->
+      <div class="card">
+        <div class="card-header"><span class="card-title"><i class="fas fa-store"></i> Top Stores</span></div>
+        <div class="card-body" id="top-stores"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- TOP PRODUCTS -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-fire"></i> Top Selling Products</span>
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Viewing all products','info')">View All</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Product</th><th>Category</th><th>Sold</th><th>Revenue</th><th>Stock</th></tr></thead>
+            <tbody id="top-products-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RECENT USERS -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-user-plus"></i> New Users</span>
+          <button class="btn btn-secondary btn-sm">View All</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Phone</th><th>Location</th><th>Orders</th><th>Joined</th></tr></thead>
+            <tbody id="users-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Dashboard is backed by authenticated Firebase subscriptions. -->
+<script type="module" src="services/dashboard.js"></script>
+<!-- Legacy inline demo engine disabled. -->
+
+</body>
+</html>

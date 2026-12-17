@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BUYIT – Premium Grocery Delivery</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="logo-mark">B</div>
+    <div class="logo-words">
+      <span class="logo-main">BUYIT</span>
+      <span class="logo-tag">Premium</span>
+    </div>
+  </div>
+
+  <div class="nav-location" onclick="openModal('location-modal')">
+    <div class="loc-deliver">Deliver to</div>
+    <div class="loc-place">
+      <i class="fas fa-location-dot"></i>
+      <span id="location-text">Hyderabad, Telangana</span>
+      <i class="fas fa-chevron-down"></i>
+    </div>
+  </div>
+
+  <div class="nav-search">
+    <i class="fas fa-magnifying-glass"></i>
+    <input type="text" id="search-input" placeholder='Search for groceries, snacks, beverages...'/>
+    <span class="search-kbd">⌘K</span>
+  </div>
+
+  <div class="nav-right">
+    <button class="nav-icon-btn" title="Offers">
+      <i class="fas fa-percent"></i>
+      <span class="nav-btn-label">Offers</span>
+    </button>
+    <button class="nav-icon-btn" onclick="openModal('login-modal')" title="Account">
+      <i class="fas fa-user"></i>
+      <span class="nav-btn-label">Account</span>
+    </button>
+    <button class="nav-cart-btn" onclick="toggleCart()">
+      <div class="cart-icon-wrap">
+        <i class="fas fa-bag-shopping"></i>
+        <span class="cart-dot" id="cart-count">0</span>
+      </div>
+      <div class="cart-btn-text">
+        <span class="cart-btn-top">My Cart</span>
+        <span class="cart-btn-price" id="nav-cart-price">₹0</span>
+      </div>
+    </button>
+  </div>
+</nav>
+
+<!-- DELIVERY STRIP -->
+<div class="delivery-strip">
+  <div class="strip-inner">
+  <span class="strip-item"><i class="fas fa-bolt"></i> Delivery estimates based on your selected area</span>
+    <span class="strip-dot">•</span>
+    <span class="strip-item"><i class="fas fa-shield-halved"></i> 100% Fresh & Quality Guaranteed</span>
+    <span class="strip-dot">•</span>
+    <span class="strip-item"><i class="fas fa-truck"></i> Free delivery on orders above ₹199</span>
+    <span class="strip-dot">•</span>
+    <span class="strip-item"><i class="fas fa-rotate-left"></i> Easy 7-day returns</span>
+  </div>
+</div>
+
+<!-- LOCATION MODAL -->
+<div class="modal-overlay" id="location-modal" onclick="closeModalOutside(event,'location-modal')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('location-modal')"><i class="fas fa-xmark"></i></button>
+    <div class="modal-icon-header"><i class="fas fa-location-dot"></i></div>
+    <h3>Select your location</h3>
+    <p class="modal-sub">We'll show you products available in your area</p>
+    <div class="modal-search-wrap">
+      <i class="fas fa-magnifying-glass"></i>
+      <input type="text" id="location-input" placeholder="Search area, street, landmark..."/>
+    </div>
+    <p class="modal-section-label">POPULAR AREAS</p>
+    <div class="location-chips">
+      <div class="loc-chip" onclick="setLocation('Banjara Hills, Hyderabad')">Banjara Hills</div>
+      <div class="loc-chip" onclick="setLocation('Jubilee Hills, Hyderabad')">Jubilee Hills</div>
+      <div class="loc-chip" onclick="setLocation('Gachibowli, Hyderabad')">Gachibowli</div>
+      <div class="loc-chip" onclick="setLocation('Kondapur, Hyderabad')">Kondapur</div>
+      <div class="loc-chip" onclick="setLocation('Madhapur, Hyderabad')">Madhapur</div>
+      <div class="loc-chip" onclick="setLocation('Kukatpally, Hyderabad')">Kukatpally</div>
+    </div>
+    <button class="btn-primary" onclick="confirmLocation()"><i class="fas fa-location-crosshairs"></i> Use Current Location</button>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="login-modal" onclick="closeModalOutside(event,'login-modal')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('login-modal')"><i class="fas fa-xmark"></i></button>
+    <div class="login-brand">
+      <div class="logo-mark sm">B</div>
+      <span>BUYIT</span>
+    </div>
+    <h3>Welcome back!</h3>
+    <p class="modal-sub">Login or create an account to continue</p>
+    <div class="modal-search-wrap">
+      <span class="phone-flag">🇮🇳 +91</span>
+      <input type="tel" id="phone-input" placeholder="Enter mobile number" maxlength="10"/>
+    </div>
+    <button class="btn-primary" onclick="sendOTP()">Get OTP <i class="fas fa-arrow-right"></i></button>
+    <div class="modal-divider"><span>or continue with</span></div>
+    <div class="social-login">
+      <button class="social-btn"><i class="fab fa-google"></i> Google</button>
+      <button class="social-btn"><i class="fab fa-apple"></i> Apple</button>
+    </div>
+    <p class="modal-terms">By continuing, you agree to our <a href="terms.html">Terms and Conditions</a> & Privacy Policy</p>
+  </div>
+</div>
+
+<!-- ORDER SUCCESS MODAL -->
+<div class="modal-overlay" id="order-modal" onclick="closeModalOutside(event,'order-modal')">
+  <div class="modal-box success-box">
+    <div class="success-anim">
+      <div class="success-ring"></div>
+      <div class="success-check"><i class="fas fa-check"></i></div>
+    </div>
+    <h3>Order Confirmed! 🎉</h3>
+    <p class="modal-sub">Your order estimate will update as the store prepares it.</p>
+    <div class="order-id">Order #BYT<span id="order-num"></span></div>
+    <div class="track-bar">
+      <div class="track-node done"><i class="fas fa-check"></i><span>Confirmed</span></div>
+      <div class="track-line done"></div>
+      <div class="track-node active"><i class="fas fa-box-open"></i><span>Packing</span></div>
+      <div class="track-line"></div>
+      <div class="track-node"><i class="fas fa-motorcycle"></i><span>On Way</span></div>
+      <div class="track-line"></div>
+      <div class="track-node"><i class="fas fa-house"></i><span>Delivered</span></div>
+    </div>
+    <button class="btn-primary" onclick="closeModal('order-modal'); clearCart()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- PAGE BODY -->
+<div class="page-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-item active" onclick="filterCategory('all',this)">
+      <div class="cat-icon" style="--c1:#667eea;--c2:#764ba2">🏪</div>
+      <span>All</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('fruits',this)">
+      <div class="cat-icon" style="--c1:#f093fb;--c2:#f5576c">🍎</div>
+      <span>Fruits</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('vegetables',this)">
+      <div class="cat-icon" style="--c1:#4facfe;--c2:#00f2fe">🥦</div>
+      <span>Veggies</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('dairy',this)">
+      <div class="cat-icon" style="--c1:#43e97b;--c2:#38f9d7">🥛</div>
+      <span>Dairy</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('snacks',this)">
+      <div class="cat-icon" style="--c1:#fa709a;--c2:#fee140">🍿</div>
+      <span>Snacks</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('beverages',this)">
+      <div class="cat-icon" style="--c1:#a18cd1;--c2:#fbc2eb">🧃</div>
+      <span>Drinks</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('bakery',this)">
+      <div class="cat-icon" style="--c1:#ffecd2;--c2:#fcb69f">🍞</div>
+      <span>Bakery</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('personal',this)">
+      <div class="cat-icon" style="--c1:#d4fc79;--c2:#96e6a1">🧴</div>
+      <span>Care</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('household',this)">
+      <div class="cat-icon" style="--c1:#89f7fe;--c2:#66a6ff">🧹</div>
+      <span>Home</span>
+    </div>
+    <div class="sidebar-item" onclick="filterCategory('icecream',this)">
+      <div class="cat-icon" style="--c1:#fddb92;--c2:#d1fdff">🍦</div>
+      <span>Frozen</span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <nav class="aisle-nav" aria-label="Shop categories">
+      <button class="aisle-link active" data-aisle="all"><span>✦</span> All</button>
+      <button class="aisle-link" data-aisle="snacks"><span>☕</span> Cafe</button>
+      <button class="aisle-link" data-aisle="household"><span>⌂</span> Home</button>
+      <button class="aisle-link" data-aisle="bakery"><span>♧</span> Bakery</button>
+      <button class="aisle-link" data-aisle="vegetables"><span>◉</span> Fresh</button>
+      <button class="aisle-link" data-aisle="electronics"><span>♫</span> Electronics</button>
+      <button class="aisle-link" data-aisle="personal"><span>◇</span> Beauty</button>
+      <button class="aisle-link" data-aisle="health-pharma"><span>＋</span> Pharmacy</button>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero-grid">
+      <div class="hero-card hero-main">
+        <div class="hero-badge">THE GOOD-THINGS MARKET</div>
+        <h1>Good things,<br/><span class="hero-highlight">close by.</span></h1>
+        <p>Everyday favourites from nearby stores, picked for your basket.</p>
+        <button class="hero-cta" onclick="document.getElementById('products-grid').scrollIntoView({behavior:'smooth'})">
+          Explore the aisles <i class="fas fa-arrow-right"></i>
+        </button>
+        <div class="hero-art" aria-hidden="true"><span>🥑</span><span>🍊</span><span>🥬</span><span>🍓</span><span>🥖</span></div>
+      </div>
+    </div>
+
+    <section class="category-browser" aria-labelledby="category-heading">
+      <div class="category-browser-head"><div><span class="category-kicker">FIND YOUR FAVOURITES</span><h2 id="category-heading">Shop by Category</h2></div><button id="see-all-categories" type="button" aria-expanded="false">See All <i class="fas fa-chevron-right"></i></button></div>
+      <div class="category-chip-grid" id="category-chip-grid">
+        <button class="category-card" data-category="vegetables"><span class="category-visual fresh"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Fresh vegetables" loading="lazy"></span><b>Fruits &amp; Vegetables</b></button>
+        <button class="category-card" data-category="dairy"><span class="category-visual dairy"><img src="https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Milk and eggs" loading="lazy"></span><b>Dairy, Bread &amp; Eggs</b></button>
+        <button class="category-card" data-category="atta-rice-dal"><span class="category-visual pantry"><img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Rice and grains" loading="lazy"></span><b>Atta, Rice, Oil &amp; Dals</b></button>
+        <button class="category-card" data-category="meat-fish"><span class="category-visual protein"><img src="https://images.unsplash.com/photo-1510130387422-82bed34b37e9?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Fresh fish and meat" loading="lazy"></span><b>Meats, Fish &amp; Eggs</b></button>
+        <button class="category-card" data-category="dry-fruits-cereals"><span class="category-visual nuts"><img src="https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Dry fruits and nuts" loading="lazy"></span><b>Masala, Dry Fruits &amp; More</b></button>
+        <button class="category-card" data-category="breakfast-sauces"><span class="category-visual bakery"><img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Breakfast and sauces" loading="lazy"></span><b>Breakfast &amp; Sauces</b></button>
+        <button class="category-card" data-category="packaged-food"><span class="category-visual snacks"><img src="https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Packaged snacks" loading="lazy"></span><b>Packaged Food</b></button>
+        <button class="category-card" data-category="cafe"><span class="category-visual drinks"><img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Cafe coffee" loading="lazy"></span><b>BUYIT Cafe</b></button>
+        <button class="category-card" data-category="tea-coffee"><span class="category-visual tea"><img src="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Tea and coffee" loading="lazy"></span><b>Tea, Coffee &amp; More</b></button>
+        <button class="category-card" data-category="icecream"><span class="category-visual frozen"><img src="https://images.unsplash.com/photo-1501446529957-6226bd447c46?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Ice cream" loading="lazy"></span><b>Ice Creams &amp; More</b></button>
+        <button class="category-card" data-category="frozen-food"><span class="category-visual sweets"><img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Frozen food" loading="lazy"></span><b>Frozen Food</b></button>
+        <button class="category-card" data-category="sweet-cravings"><span class="category-visual instant"><img src="https://images.unsplash.com/photo-1548907040-4d42faa9a6a4?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Chocolate and sweets" loading="lazy"></span><b>Sweet Cravings</b></button>
+        <button class="category-card" data-category="beverages"><span class="category-visual masala"><img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Cold drinks and juices" loading="lazy"></span><b>Cold Drinks &amp; Juices</b></button>
+        <button class="category-card" data-category="snacks"><span class="category-visual sauces"><img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Crisps and munchies" loading="lazy"></span><b>Munchies</b></button>
+        <button class="category-card" data-category="biscuits"><span class="category-visual beauty"><img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Biscuits" loading="lazy"></span><b>Biscuits</b></button>
+        <button class="category-card" data-category="apparel"><span class="category-visual baby"><img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Apparel and lifestyle" loading="lazy"></span><b>Apparel &amp; Lifestyle</b></button>
+        <button class="category-card" data-category="jewellery"><span class="category-visual health"><img src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Jewellery" loading="lazy"></span><b>Jewellery</b></button>
+        <button class="category-card" data-category="personal"><span class="category-visual care"><img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Beauty and personal care" loading="lazy"></span><b>Beauty &amp; Personal Care</b></button>
+        <button class="category-card" data-category="skincare"><span class="category-visual home"><img src="https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Skincare" loading="lazy"></span><b>Skincare</b></button>
+        <button class="category-card" data-category="makeup"><span class="category-visual clean"><img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&amp;fit=crop&amp;w=480&amp;q=85" alt="Makeup and beauty" loading="lazy"></span><b>Makeup &amp; Beauty</b></button>
+      </div>
+    </section>
+
+    <!-- PROMO STRIP -->
+    <div class="promo-strip">
+      <div class="promo-card">
+        <i class="fas fa-bolt promo-icon" style="color:#f59e0b"></i>
+        <div><b>Area based estimates</b><br/><small>Updated for your location</small></div>
+      </div>
+      <div class="promo-card">
+        <i class="fas fa-leaf promo-icon" style="color:#10b981"></i>
+        <div><b>100% Fresh</b><br/><small>Quality guaranteed</small></div>
+      </div>
+      <div class="promo-card">
+        <i class="fas fa-tag promo-icon" style="color:#8b5cf6"></i>
+        <div><b>Best Prices</b><br/><small>Up to 40% savings</small></div>
+      </div>
+      <div class="promo-card">
+        <i class="fas fa-headset promo-icon" style="color:#ef4444"></i>
+        <div><b>24/7 Support</b><br/><small>Always here for you</small></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="products-header">
+      <div class="products-title-row">
+        <h2 id="section-title">All Products</h2>
+        <span class="items-badge" id="product-count"></span>
+      </div>
+      <div class="sort-row">
+        <button class="sort-btn active">Relevance</button>
+        <button class="sort-btn">Price: Low to High</button>
+        <button class="sort-btn">Discount</button>
+      </div>
+    </div>
+
+    <div class="products-grid" id="products-grid"></div>
+
+  </main>
+
+  <!-- CART PANEL -->
+  <div class="cart-panel" id="cart-panel">
+    <div class="cart-panel-top">
+      <div class="cp-title">
+        <i class="fas fa-bag-shopping"></i> My Cart
+      </div>
+      <div class="cp-delivery-tag"><i class="fas fa-bolt"></i> 25 min delivery</div>
+    </div>
+
+    <div class="cp-items" id="cart-panel-items">
+      <div class="cp-empty">
+        <div class="cp-empty-icon">🛒</div>
+        <p>Your cart is empty</p>
+        <small>Add items to get started</small>
+      </div>
+    </div>
+
+    <div class="cp-footer" id="cart-panel-footer" style="display:none">
+      <div class="coupon-box">
+        <i class="fas fa-ticket"></i>
+        <span>Apply coupon code</span>
+        <i class="fas fa-chevron-right"></i>
+      </div>
+      <div class="bill-box">
+        <div class="bill-line"><span>Item Total</span><span id="item-total">₹0</span></div>
+        <div class="bill-line"><span>Delivery Fee</span><span class="green-text">FREE</span></div>
+        <div class="bill-line"><span>Platform Fee</span><span>₹5</span></div>
+        <div class="bill-line bill-total"><span>To Pay</span><span id="grand-total">₹0</span></div>
+      </div>
+      <button class="checkout-btn" onclick="checkout()">
+        <span><b id="checkout-count">0</b> items · <b id="checkout-price">₹0</b></span>
+        <span>Proceed to Pay <i class="fas fa-arrow-right"></i></span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- MOBILE CART OVERLAY + DRAWER -->
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="drawer-handle"></div>
+  <div class="drawer-header">
+    <span><i class="fas fa-bag-shopping"></i> My Cart</span>
+    <button onclick="toggleCart()"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="drawer-items" id="cart-drawer-items"></div>
+  <div class="drawer-footer" id="cart-drawer-footer" style="display:none">
+    <div class="bill-line"><span>Item Total</span><span id="drawer-subtotal">₹0</span></div>
+    <div class="bill-line"><span>Delivery</span><span class="green-text">FREE</span></div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Pay <i class="fas fa-arrow-right"></i></button>
+  </div>
+</div>
+
+<!-- BOTTOM BAR (mobile) -->
+<div class="bottom-bar" id="bottom-bar" style="display:none" onclick="toggleCart()">
+  <div>
+    <div class="bb-count" id="bottom-count">0 items</div>
+    <div class="bb-price" id="bottom-price">₹0</div>
+  </div>
+  <div class="bb-cta">View Cart <i class="fas fa-arrow-right"></i></div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div class="logo-mark">B</div>
+        <span>BUYIT</span>
+      </div>
+      <p>India's most trusted premium grocery delivery. Fresh, fast, and always reliable.</p>
+      <div class="footer-apps">
+        <div class="store-badge" aria-label="Apple App Store badge">
+          <i class="fab fa-apple" aria-hidden="true"></i>
+          <span><small>Download on the</small><b>App Store</b></span>
+        </div>
+        <div class="store-badge" aria-label="Google Play Store badge">
+          <svg class="play-store-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <defs><linearGradient id="playBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00d7fe"/><stop offset="1" stop-color="#00f076"/></linearGradient><linearGradient id="playRed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff3a44"/><stop offset="1" stop-color="#c31162"/></linearGradient><linearGradient id="playYellow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffbc04"/><stop offset="1" stop-color="#ff7a00"/></linearGradient></defs>
+            <path fill="url(#playBlue)" d="M3.6 2.2 13 12 3.6 21.8c-.5-.3-.8-.8-.8-1.4V3.6c0-.6.3-1.1.8-1.4Z"/>
+            <path fill="url(#playRed)" d="m3.6 2.2 11.2 6.1-3.1 3.7L3.6 2.2Z"/>
+            <path fill="url(#playYellow)" d="m3.6 21.8 8.1-9.8 3.1 3.7-11.2 6.1Z"/>
+            <path fill="#00c875" d="m14.8 8.3 5.6 3c.9.5.9 1.8 0 2.3l-5.6 3-3.1-3.7 3.1-3.6Z"/>
+          </svg>
+          <span><small>GET IT ON</small><b>Google Play</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-col"><h5>Company</h5><ul><li><a href="pages/blog.html">Blog</a></li><li><a href="pages/resources.html">Resources</a></li><li><a href="pages/recipes.html">Recipes</a></li><li><a href="pages/contact.html">Contact</a></li></ul></div>
+    <div class="footer-col"><h5>Help &amp; Legal</h5><ul><li><a href="pages/faqs.html">FAQs</a></li><li><a href="pages/privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="pages/security.html">Security</a></li><li><a href="pages/contact.html">Contact</a></li></ul></div>
+    <div class="footer-col"><h5>Partner with us</h5><ul><li><a href="pages/partner.html">Partner</a></li><li><a href="pages/franchise.html">Franchise</a></li><li><a href="pages/seller.html">Seller</a></li><li><a href="pages/warehouse.html">Warehouse</a></li><li><a href="pages/deliver.html">Deliver</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 BUYIT · Developed by <b>TheWebBuilder</b> · Owned by <b>OGSHOOTSLUXE</b></span>
+    <div class="footer-social">
+      <a href="#"><i class="fab fa-instagram"></i></a>
+      <a href="#"><i class="fab fa-twitter"></i></a>
+      <a href="#"><i class="fab fa-facebook-f"></i></a>
+      <a href="#"><i class="fab fa-youtube"></i></a>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BUYIT – Vendor Dashboard</title>
+<link rel="stylesheet" href="dashboard.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-box">B</div>
+    <div class="logo-info"><span class="logo-name">BUYIT</span><span class="logo-role">Vendor Panel</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active"><i class="fas fa-chart-line"></i> Dashboard</div>
+    <div class="nav-item"><i class="fas fa-bag-shopping"></i> My Orders <span class="nav-badge" id="sb-vorders">0</span></div>
+    <div class="nav-section">Catalog</div>
+    <div class="nav-item"><i class="fas fa-box"></i> My Products</div>
+    <div class="nav-item"><i class="fas fa-plus-circle"></i> Add Product</div>
+    <div class="nav-item"><i class="fas fa-tags"></i> Pricing</div>
+    <div class="nav-section">Inventory</div>
+    <div class="nav-item"><i class="fas fa-warehouse"></i> Stock Management</div>
+    <div class="nav-item"><i class="fas fa-triangle-exclamation"></i> Low Stock <span class="nav-badge yellow" id="sb-lowstock">0</span></div>
+    <div class="nav-section">Finance</div>
+    <div class="nav-item"><i class="fas fa-file-invoice"></i> Invoices</div>
+    <div class="nav-item"><i class="fas fa-indian-rupee-sign"></i> Payments</div>
+    <div class="nav-section">Account</div>
+    <div class="nav-item"><i class="fas fa-building"></i> Business Profile</div>
+    <div class="nav-item"><i class="fas fa-gear"></i> Settings</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar" style="background:linear-gradient(135deg,var(--orange),var(--yellow))">FV</div>
+      <div class="user-info"><div class="user-name">Fresh Farms Vendor</div><div class="user-email">vendor@freshfarms.in</div></div>
+      <i class="fas fa-ellipsis-vertical"></i>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <span class="topbar-title">Vendor Dashboard</span>
+    <div class="topbar-search"><i class="fas fa-magnifying-glass"></i><input type="text" placeholder="Search products, orders..."/></div>
+    <div class="topbar-actions">
+      <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+      <span style="font-size:0.78rem;color:var(--text2)" id="live-clock"></span>
+      <button class="btn btn-primary btn-sm" onclick="toggleAddForm()"><i class="fas fa-plus"></i> Add Product</button>
+      <div class="icon-btn"><i class="fas fa-bell"></i><div class="notif-dot"></div></div>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon" style="background:var(--green-bg);color:var(--green)"><i class="fas fa-indian-rupee-sign"></i></div><span class="stat-change up" id="v-rev-change">+0%</span></div>
+        <div class="stat-value" id="v-revenue">₹0</div>
+        <div class="stat-label">Revenue This Month</div>
+        <div class="stat-sub" id="v-rev-sub">Loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon" style="background:var(--blue-bg);color:var(--blue)"><i class="fas fa-bag-shopping"></i></div><span class="stat-change up">+8%</span></div>
+        <div class="stat-value" id="v-orders">0</div>
+        <div class="stat-label">Orders This Month</div>
+        <div class="stat-sub" id="v-ord-sub">Loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon" style="background:var(--orange-bg);color:var(--orange)"><i class="fas fa-box"></i></div><span class="stat-change down" id="v-stock-change">0 low</span></div>
+        <div class="stat-value" id="v-products">0</div>
+        <div class="stat-label">Total Products</div>
+        <div class="stat-sub" id="v-prod-sub">Loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon" style="background:var(--yellow-bg);color:var(--yellow)"><i class="fas fa-star"></i></div><span class="stat-change up">Top Vendor</span></div>
+        <div class="stat-value" id="v-rating">4.8</div>
+        <div class="stat-label">Vendor Rating</div>
+        <div class="stat-sub">Based on 1,240 reviews</div>
+      </div>
+    </div>
+
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-warehouse"></i> Stock Management</span>
+          <div class="card-actions">
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Stock report exported','success')"><i class="fas fa-download"></i> Export</button>
+            <button class="btn btn-primary btn-sm" onclick="refreshAll()"><i class="fas fa-rotate"></i> Refresh</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Price</th><th>Stock Level</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="stock-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-triangle-exclamation" style="color:var(--yellow)"></i> Low Stock Alerts</span>
+          <span class="badge badge-yellow" id="low-stock-count">0</span>
+        </div>
+        <div class="card-body" id="low-stock-list" style="padding:12px"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-bag-shopping"></i> Recent Orders</span>
+          <span class="badge badge-green" id="v-pending-badge">0 pending</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order ID</th><th>Store</th><th>Product</th><th>Qty</th><th>Amount</th><th>Status</th><th>Invoice</th></tr></thead>
+            <tbody id="vendor-orders-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fas fa-chart-bar"></i> Monthly Revenue</span></div>
+          <div class="card-body">
+            <div class="mini-chart" id="v-rev-chart"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px">
+              <span style="font-size:0.65rem;color:var(--text3)">Jan</span><span style="font-size:0.65rem;color:var(--text3)">Feb</span>
+              <span style="font-size:0.65rem;color:var(--text3)">Mar</span><span style="font-size:0.65rem;color:var(--text3)">Apr</span>
+              <span style="font-size:0.65rem;color:var(--text3)">May</span><span style="font-size:0.65rem;color:var(--text3)">Jun</span>
+              <span style="font-size:0.65rem;color:var(--text3)">Jul</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fas fa-fire"></i> Top Selling</span></div>
+          <div class="card-body" id="v-top-products"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="add-product-form" style="display:none">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-plus-circle"></i> Add New Product</span>
+        <button class="btn btn-secondary btn-sm" onclick="toggleAddForm()"><i class="fas fa-xmark"></i> Close</button>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+          <div class="form-group"><label class="form-label">Product Name</label><input class="form-input" placeholder="e.g. Fresh Bananas"/></div>
+          <div class="form-group"><label class="form-label">Category</label><select class="form-input form-select"><option>Fruits</option><option>Vegetables</option><option>Dairy</option><option>Snacks</option><option>Beverages</option></select></div>
+          <div class="form-group"><label class="form-label">SKU</label><input class="form-input" placeholder="e.g. FRT-001"/></div>
+          <div class="form-group"><label class="form-label">MRP (₹)</label><input class="form-input" type="number" placeholder="0"/></div>
+          <div class="form-group"><label class="form-label">Selling Price (₹)</label><input class="form-input" type="number" placeholder="0"/></div>
+          <div class="form-group"><label class="form-label">Initial Stock</label><input class="form-input" type="number" placeholder="0"/></div>
+          <div class="form-group"><label class="form-label">Weight / Unit</label><input class="form-input" placeholder="e.g. 500g"/></div>
+          <div class="form-group"><label class="form-label">Low Stock Alert At</label><input class="form-input" type="number" placeholder="10"/></div>
+          <div class="form-group"><label class="form-label">Status</label><select class="form-input form-select"><option>Active</option><option>Inactive</option></select></div>
+        </div>
+        <button class="btn btn-primary" onclick="showToast('Product added!','success');toggleAddForm()"><i class="fas fa-check"></i> Add Product</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dashboard is backed by authenticated Firebase subscriptions. -->
+<script type="module" src="services/dashboard.js"></script>
+<!-- Legacy inline demo engine disabled. -->
+
+</body>
+</html>

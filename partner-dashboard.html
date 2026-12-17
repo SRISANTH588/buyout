@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BUYIT – Partner Dashboard</title>
+<link rel="stylesheet" href="dashboard.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-box">B</div>
+    <div class="logo-info">
+      <span class="logo-name">BUYIT</span>
+      <span class="logo-role">Partner Panel</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Delivery</div>
+    <div class="nav-item active"><i class="fas fa-motorcycle"></i> Live Orders</div>
+    <div class="nav-item"><i class="fas fa-clock-rotate-left"></i> Order History</div>
+    <div class="nav-item"><i class="fas fa-map-location-dot"></i> My Route</div>
+    <div class="nav-section">Earnings</div>
+    <div class="nav-item"><i class="fas fa-indian-rupee-sign"></i> Today's Earnings</div>
+    <div class="nav-item"><i class="fas fa-calendar-days"></i> Weekly Report</div>
+    <div class="nav-item"><i class="fas fa-wallet"></i> Wallet & Payouts</div>
+    <div class="nav-section">Profile</div>
+    <div class="nav-item"><i class="fas fa-user"></i> My Profile</div>
+    <div class="nav-item"><i class="fas fa-star"></i> Ratings</div>
+    <div class="nav-item"><i class="fas fa-gear"></i> Settings</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">RD</div>
+      <div class="user-info">
+        <div class="user-name">Ravi Delivery</div>
+        <div class="user-email">+91 98765 43210</div>
+      </div>
+      <i class="fas fa-ellipsis-vertical"></i>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <span class="topbar-title">Delivery Partner Dashboard</span>
+    <div class="topbar-actions">
+      <div class="live-badge"><div class="live-dot"></div> ON DUTY</div>
+      <span style="font-size:0.78rem;color:var(--text2)" id="live-clock"></span>
+      <div style="display:flex;align-items:center;gap:8px;background:var(--green-bg);border:1px solid rgba(34,197,94,0.3);padding:6px 14px;border-radius:8px">
+        <span style="font-size:0.78rem;font-weight:700;color:var(--green)">Online</span>
+        <label class="toggle"><input type="checkbox" checked id="duty-toggle" onchange="toggleDuty(this)"/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="icon-btn"><i class="fas fa-bell"></i><div class="notif-dot"></div></div>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:var(--green-bg);color:var(--green)"><i class="fas fa-indian-rupee-sign"></i></div>
+          <span class="stat-change up">Today</span>
+        </div>
+        <div class="stat-value" id="p-earnings">₹0</div>
+        <div class="stat-label">Today's Earnings</div>
+        <div class="stat-sub" id="p-earn-sub">0 deliveries completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:var(--blue-bg);color:var(--blue)"><i class="fas fa-check-circle"></i></div>
+          <span class="stat-change up">+3</span>
+        </div>
+        <div class="stat-value" id="p-delivered">0</div>
+        <div class="stat-label">Delivered Today</div>
+        <div class="stat-sub" id="p-del-sub">Avg 8 min per delivery</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:var(--yellow-bg);color:var(--yellow)"><i class="fas fa-star"></i></div>
+          <span class="stat-change up">Top 10%</span>
+        </div>
+        <div class="stat-value" id="p-rating">4.9</div>
+        <div class="stat-label">Customer Rating</div>
+        <div class="stat-sub">Based on last 50 deliveries</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:var(--purple-bg);color:var(--purple)"><i class="fas fa-road"></i></div>
+          <span class="stat-change up">This week</span>
+        </div>
+        <div class="stat-value" id="p-distance">0 km</div>
+        <div class="stat-label">Distance Covered</div>
+        <div class="stat-sub" id="p-dist-sub">Weekly total</div>
+      </div>
+    </div>
+
+    <div class="grid-2-1">
+      <!-- ACTIVE ORDER -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-bolt" style="color:var(--yellow)"></i> Active Order</span>
+          <span class="badge badge-yellow" id="active-status">Picking Up</span>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+            <div style="background:var(--bg3);border-radius:10px;padding:14px">
+              <div style="font-size:0.68rem;color:var(--text3);font-weight:700;text-transform:uppercase;margin-bottom:6px">Pickup From</div>
+              <div style="font-weight:800;margin-bottom:4px" id="pickup-store">BUYIT – Gachibowli</div>
+              <div style="font-size:0.78rem;color:var(--text2)" id="pickup-addr">Plot 42, Gachibowli Main Rd</div>
+              <div style="margin-top:10px"><span class="badge badge-green">0.8 km away</span></div>
+            </div>
+            <div style="background:var(--bg3);border-radius:10px;padding:14px">
+              <div style="font-size:0.68rem;color:var(--text3);font-weight:700;text-transform:uppercase;margin-bottom:6px">Deliver To</div>
+              <div style="font-weight:800;margin-bottom:4px" id="deliver-name">Priya Sharma</div>
+              <div style="font-size:0.78rem;color:var(--text2)" id="deliver-addr">Flat 3B, Cyber Towers, Hitech City</div>
+              <div style="margin-top:10px"><span class="badge badge-blue">1.4 km away</span></div>
+            </div>
+          </div>
+
+          <div class="map-placeholder" style="margin-bottom:16px">
+            <div class="map-grid"></div>
+            <div class="map-pin">📍</div>
+            <div class="map-label">Live Route Tracking</div>
+            <div style="position:absolute;top:10px;right:10px;background:var(--green);color:white;font-size:0.7rem;font-weight:700;padding:4px 10px;border-radius:6px;z-index:2">ETA: <span id="eta-time">8 min</span></div>
+          </div>
+
+          <div style="background:var(--bg3);border-radius:10px;padding:14px;margin-bottom:16px">
+            <div style="font-size:0.78rem;font-weight:700;margin-bottom:10px;color:var(--text2)">ORDER ITEMS</div>
+            <div id="order-items-list"></div>
+            <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between">
+              <span style="font-weight:700">Order Total</span>
+              <span style="font-weight:800;color:var(--green)" id="order-total">₹0</span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-secondary" style="flex:1" onclick="showToast('Calling customer...','info')"><i class="fas fa-phone"></i> Call Customer</button>
+            <button class="btn btn-primary" style="flex:1" onclick="markDelivered()"><i class="fas fa-check"></i> Mark Delivered</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR PANEL -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <!-- EARNINGS BREAKDOWN -->
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fas fa-chart-bar"></i> Earnings Breakdown</span></div>
+          <div class="card-body">
+            <div class="metric-row">
+              <span class="metric-label"><i class="fas fa-motorcycle"></i> Delivery Pay</span>
+              <span class="metric-value" id="earn-delivery">₹0</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label"><i class="fas fa-bolt"></i> Peak Bonus</span>
+              <span class="metric-value" style="color:var(--yellow)" id="earn-bonus">₹0</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label"><i class="fas fa-star"></i> Rating Bonus</span>
+              <span class="metric-value" style="color:var(--purple)" id="earn-rating">₹0</span>
+            </div>
+            <div class="metric-row" style="border-top:1px solid var(--border);margin-top:4px;padding-top:12px">
+              <span style="font-weight:800">Total</span>
+              <span style="font-weight:900;color:var(--green)" id="earn-total">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- WEEKLY CHART -->
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fas fa-calendar-week"></i> Weekly Deliveries</span></div>
+          <div class="card-body">
+            <div class="mini-chart" id="weekly-chart"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px">
+              <span style="font-size:0.65rem;color:var(--text3)">M</span>
+              <span style="font-size:0.65rem;color:var(--text3)">T</span>
+              <span style="font-size:0.65rem;color:var(--text3)">W</span>
+              <span style="font-size:0.65rem;color:var(--text3)">T</span>
+              <span style="font-size:0.65rem;color:var(--text3)">F</span>
+              <span style="font-size:0.65rem;color:var(--text3)">S</span>
+              <span style="font-size:0.65rem;color:var(--text3)">S</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- INCOMING ORDERS -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fas fa-inbox"></i> Incoming</span>
+            <span class="badge badge-blue" id="incoming-count">0</span>
+          </div>
+          <div class="card-body" style="padding:12px" id="incoming-orders"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDER HISTORY -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-clock-rotate-left"></i> Today's Delivery History</span>
+        <button class="btn btn-secondary btn-sm" onclick="showToast('Report downloaded','success')"><i class="fas fa-download"></i> Download</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Address</th><th>Amount</th><th>Earning</th><th>Time Taken</th><th>Status</th><th>Rating</th></tr></thead>
+          <tbody id="history-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Dashboard is backed by authenticated Firebase subscriptions. -->
+<script type="module" src="services/dashboard.js"></script>
+<!-- Legacy inline demo engine disabled. -->
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed(){return request.auth != null;}
+  function role(r){return signed() && request.auth.token.role == r;}
+  function admin(){return role('admin');}
+  function storeMember(id){return signed() && request.auth.token.storeId == id && request.auth.token.role in ['storeManager','storeStaff'];}
+  function assignedRider(id){return role('rider') && resource.data.riderId == request.auth.uid;}
+  match /users/{uid} { allow read: if signed() && (request.auth.uid==uid || admin()); allow create: if signed() && request.auth.uid==uid && request.resource.data.role=='customer'; allow update: if signed() && request.auth.uid==uid && request.resource.data.role==resource.data.role; allow delete: if admin(); }
+  match /products/{id} { allow read: if resource.data.active==true || admin() || role('storeManager'); allow write: if admin(); }
+  match /categories/{id} { allow read: if true; allow write: if admin(); }
+  match /brands/{id} { allow read: if true; allow write: if admin(); }
+  match /productVariants/{id} { allow read: if true; allow write: if admin(); }
+  match /productBarcodes/{id} { allow read: if signed(); allow write: if admin() || role('storeManager'); }
+  match /inventory/{id} { allow read: if admin() || storeMember(resource.data.storeId) || (role('warehouse') && resource.data.warehouseId==request.auth.token.warehouseId); allow write: if false; }
+  match /inventoryBatches/{id} { allow read: if admin() || storeMember(resource.data.storeId) || (role('warehouse') && resource.data.warehouseId==request.auth.token.warehouseId); allow write: if false; }
+  match /orders/{id} { allow read: if admin() || (signed() && resource.data.customerId==request.auth.uid) || storeMember(resource.data.storeId) || assignedRider(id); allow write: if false; match /events/{eventId} { allow read: if signed() && (admin() || get(/databases/$(database)/documents/orders/$(id)).data.customerId==request.auth.uid || storeMember(get(/databases/$(database)/documents/orders/$(id)).data.storeId)); allow write: if false; } }
+  match /deliveries/{id} { allow read: if admin() || assignedRider(id) || storeMember(resource.data.storeId); allow write: if false; }
+  match /addresses/{id} { allow read: if signed() && (request.auth.uid==resource.data.customerId || admin()); allow create, update: if signed() && request.auth.uid==request.resource.data.customerId; allow delete: if signed() && request.auth.uid==resource.data.customerId; }
+  match /stockTransfers/{id} { allow read: if admin() || (role('warehouse') && resource.data.sourceWarehouseId==request.auth.token.warehouseId) || storeMember(resource.data.destinationStoreId); allow write: if false; }
+  match /supplierApplications/{id} {
+   allow create: if signed() && request.resource.data.ownerUid==request.auth.uid && request.resource.data.status=='pending_review' && request.resource.data.keys().hasOnly(['legalName','contactName','email','businessType','city','categories','about','ownerUid','phone','status','createdAt','updatedAt']);
+   allow read: if admin() || (signed() && resource.data.ownerUid==request.auth.uid);
+   allow update, delete: if admin();
+  }
+  match /supportTickets/{id} {
+   allow create: if signed() && request.resource.data.customerId==request.auth.uid && request.resource.data.status=='open' && request.resource.data.keys().hasOnly(['topic','orderId','message','customerId','status','createdAt']);
+   allow read: if admin() || (signed() && resource.data.customerId==request.auth.uid);
+   allow update, delete: if admin();
+  }
+  match /{coll}/{id} { allow read: if admin() || (signed() && resource.data.customerId==request.auth.uid) || (signed() && resource.data.storeId!=null && storeMember(resource.data.storeId)) || (role('supplier') && resource.data.supplierId==request.auth.token.supplierId); allow write: if false; }
+ }
+}

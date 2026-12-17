@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BUYIT – Store Dashboard</title>
+<link rel="stylesheet" href="dashboard.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-box">B</div>
+    <div class="logo-info"><span class="logo-name">BUYIT</span><span class="logo-role">Store Panel</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Store</div>
+    <div class="nav-item active"><i class="fas fa-store"></i> Overview</div>
+    <div class="nav-item"><i class="fas fa-bolt"></i> Live Orders <span class="nav-badge" id="sb-live">0</span></div>
+    <div class="nav-item"><i class="fas fa-clock-rotate-left"></i> Order History</div>
+    <div class="nav-section">Inventory</div>
+    <div class="nav-item"><i class="fas fa-boxes-stacked"></i> Inventory</div>
+    <div class="nav-item"><i class="fas fa-triangle-exclamation"></i> Stock Alerts <span class="nav-badge yellow" id="sb-alerts">0</span></div>
+    <div class="nav-item"><i class="fas fa-rotate"></i> Restock Requests</div>
+    <div class="nav-section">Staff</div>
+    <div class="nav-item"><i class="fas fa-users"></i> Staff Management</div>
+    <div class="nav-item"><i class="fas fa-motorcycle"></i> Assigned Partners</div>
+    <div class="nav-section">Reports</div>
+    <div class="nav-item"><i class="fas fa-chart-line"></i> Sales Report</div>
+    <div class="nav-item"><i class="fas fa-gear"></i> Store Settings</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar" style="background:linear-gradient(135deg,var(--cyan),var(--blue))">SM</div>
+      <div class="user-info"><div class="user-name">Store Manager</div><div class="user-email">Gachibowli Store</div></div>
+      <i class="fas fa-ellipsis-vertical"></i>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <span class="topbar-title">Store Dashboard – Gachibowli</span>
+    <div class="topbar-search"><i class="fas fa-magnifying-glass"></i><input type="text" placeholder="Search inventory, orders..."/></div>
+    <div class="topbar-actions">
+      <div class="live-badge"><div class="live-dot"></div> STORE OPEN</div>
+      <span style="font-size:0.78rem;color:var(--text2)" id="live-clock"></span>
+      <div style="display:flex;align-items:center;gap:8px;background:var(--green-bg);border:1px solid rgba(34,197,94,0.3);padding:6px 14px;border-radius:8px">
+        <span style="font-size:0.78rem;font-weight:700;color:var(--green)">Open</span>
+        <label class="toggle"><input type="checkbox" checked onchange="toggleStore(this)"/><span class="toggle-slider"></span></label>
+      </div>
+      <div class="icon-btn"><i class="fas fa-bell"></i><div class="notif-dot"></div></div>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon" style="background:var(--green-bg);color:var(--green)"><i class="fas fa-bag-shopping"></i></div><span class="stat-change up" id="s-ord-change">+0%</span></div>
+        <div class="stat-value" id="s-orders">0</div>
+        <div class="stat-label">Orders Today</div>
+        <div class="stat-sub" id="s-ord-sub">Loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon" style="background:var(--blue-bg);color:var(--blue)"><i class="fas fa-indian-rupee-sign"></i></div><span class="stat-change up">+18%</span></div>
+        <div class="stat-value" id="s-revenue">₹0</div>
+        <div class="stat-label">Revenue Today</div>
+        <div class="stat-sub" id="s-rev-sub">Loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon" style="background:var(--yellow-bg);color:var(--yellow)"><i class="fas fa-clock"></i></div><span class="stat-change up">Fast</span></div>
+        <div class="stat-value" id="s-avgtime">0 min</div>
+        <div class="stat-label">Avg Pack Time</div>
+        <div class="stat-sub">Target: under 5 min</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><div class="stat-icon" style="background:var(--red-bg);color:var(--red)"><i class="fas fa-triangle-exclamation"></i></div><span class="stat-change down" id="s-low-change">0 items</span></div>
+        <div class="stat-value" id="s-lowstock">0</div>
+        <div class="stat-label">Low Stock Items</div>
+        <div class="stat-sub" id="s-low-sub">Loading...</div>
+      </div>
+    </div>
+
+    <div class="grid-2-1">
+      <!-- LIVE ORDERS QUEUE -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-bolt" style="color:var(--yellow)"></i> Live Order Queue</span>
+          <div class="card-actions">
+            <span class="badge badge-green"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;margin-right:4px"></span>Live</span>
+            <button class="btn btn-secondary btn-sm" onclick="refreshAll()"><i class="fas fa-rotate"></i></button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Amount</th><th>Partner</th><th>Status</th><th>Time</th><th>Action</th></tr></thead>
+            <tbody id="live-orders-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STORE METRICS -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fas fa-chart-pie"></i> Today's Summary</span></div>
+          <div class="card-body">
+            <div class="metric-row"><span class="metric-label"><i class="fas fa-check-circle" style="color:var(--green)"></i> Delivered</span><span class="metric-value" id="m-delivered">0</span></div>
+            <div class="metric-row"><span class="metric-label"><i class="fas fa-spinner" style="color:var(--blue)"></i> Processing</span><span class="metric-value" id="m-processing">0</span></div>
+            <div class="metric-row"><span class="metric-label"><i class="fas fa-motorcycle" style="color:var(--cyan)"></i> On the Way</span><span class="metric-value" id="m-onway">0</span></div>
+            <div class="metric-row"><span class="metric-label"><i class="fas fa-xmark-circle" style="color:var(--red)"></i> Cancelled</span><span class="metric-value" id="m-cancelled">0</span></div>
+            <div class="metric-row"><span class="metric-label"><i class="fas fa-star" style="color:var(--yellow)"></i> Avg Rating</span><span class="metric-value" id="m-rating">0</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fas fa-motorcycle"></i> Active Partners</span><span class="badge badge-green" id="partner-count">0 online</span></div>
+          <div class="card-body" id="partners-list" style="padding:12px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="fas fa-boxes-stacked"></i> Live Inventory</span>
+        <div class="card-actions">
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Inventory exported','success')"><i class="fas fa-download"></i> Export</button>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Restock request sent to vendor','success')"><i class="fas fa-rotate"></i> Request Restock</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Product</th><th>Category</th><th>Current Stock</th><th>Stock Level</th><th>Sold Today</th><th>Reorder Point</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="inventory-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- STAFF -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-users"></i> Staff on Duty</span>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Staff schedule updated','success')"><i class="fas fa-plus"></i> Add Shift</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Staff</th><th>Role</th><th>Shift</th><th>Orders Packed</th><th>Status</th></tr></thead>
+            <tbody id="staff-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- HOURLY CHART + ALERTS -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fas fa-chart-bar"></i> Hourly Orders</span></div>
+          <div class="card-body">
+            <div class="mini-chart" id="hourly-chart"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px">
+              <span style="font-size:0.65rem;color:var(--text3)">8am</span><span style="font-size:0.65rem;color:var(--text3)">10am</span>
+              <span style="font-size:0.65rem;color:var(--text3)">12pm</span><span style="font-size:0.65rem;color:var(--text3)">2pm</span>
+              <span style="font-size:0.65rem;color:var(--text3)">4pm</span><span style="font-size:0.65rem;color:var(--text3)">6pm</span>
+              <span style="font-size:0.65rem;color:var(--text3)">8pm</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fas fa-triangle-exclamation" style="color:var(--yellow)"></i> Stock Alerts</span><span class="badge badge-yellow" id="stock-alert-count">0</span></div>
+          <div class="card-body" id="stock-alerts-list" style="padding:12px"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Dashboard is backed by authenticated Firebase subscriptions. -->
+<script type="module" src="services/dashboard.js"></script>
+<!-- Legacy inline demo engine disabled. -->
+
+</body>
+</html>
