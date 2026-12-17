@@ -293,6 +293,17 @@ function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id); }
 const strip = document.querySelector(".strip-inner");
 if (strip) strip.innerHTML += strip.innerHTML;
 
+// Play the brand intro whenever the storefront document opens.
+const launchSplash = document.getElementById("launch-splash");
+if (launchSplash) {
+  const splashDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 1850;
+  window.setTimeout(() => {
+    launchSplash.classList.add("is-leaving");
+    launchSplash.setAttribute("aria-hidden", "true");
+    window.setTimeout(() => launchSplash.remove(), 500);
+  }, splashDuration);
+}
+
 renderProducts(products);
 
 // The storefront remains usable from a local file for browsing. Firebase's
