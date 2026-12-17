@@ -25,13 +25,18 @@ body { font-family: 'Inter', 'Segoe UI', sans-serif; background: var(--bg); colo
 
 /* ── LAUNCH SPLASH ── */
 .launch-splash {
-  position: fixed; inset: 0; z-index: 10000;
+  position: fixed; inset: 0; z-index: 2147483647;
+  width: 100%; height: 100vh; height: 100dvh;
   display: grid; place-items: center;
   background: #f9ce46;
   opacity: 1; visibility: visible;
   transition: opacity .45s ease, visibility .45s ease;
 }
 .launch-splash.is-leaving { opacity: 0; visibility: hidden; }
+.launch-splash.is-replaying .launch-wordmark,
+.launch-splash.is-replaying .launch-tagline,
+.launch-splash.is-replaying .launch-divider,
+.launch-splash.is-replaying .launch-caption { animation: none; }
 .launch-brand { text-align: center; padding: 24px; }
 .launch-wordmark {
   font-size: clamp(4rem, 17vw, 7.5rem); font-weight: 900;

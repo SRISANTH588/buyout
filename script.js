@@ -293,15 +293,33 @@ function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id); }
 const strip = document.querySelector(".strip-inner");
 if (strip) strip.innerHTML += strip.innerHTML;
 
-// Play the brand intro whenever the storefront document opens.
+// Play the brand intro when the page opens and when a mobile app returns to it.
 const launchSplash = document.getElementById("launch-splash");
 if (launchSplash) {
-  const splashDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 1850;
-  window.setTimeout(() => {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let splashTimer;
+  function playLaunchSplash() {
+    window.clearTimeout(splashTimer);
+    launchSplash.classList.remove("is-leaving");
+    launchSplash.setAttribute("aria-hidden", "false");
+    launchSplash.classList.add("is-replaying");
+    void launchSplash.offsetWidth;
+    launchSplash.classList.remove("is-replaying");
+    splashTimer = window.setTimeout(() => {
+      launchSplash.classList.add("is-leaving");
+      launchSplash.setAttribute("aria-hidden", "true");
+    }, reducedMotion ? 900 : 2200);
+  }
+  splashTimer = window.setTimeout(() => {
     launchSplash.classList.add("is-leaving");
     launchSplash.setAttribute("aria-hidden", "true");
-    window.setTimeout(() => launchSplash.remove(), 500);
-  }, splashDuration);
+  }, reducedMotion ? 900 : 2200);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") playLaunchSplash();
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) playLaunchSplash();
+  });
 }
 
 renderProducts(products);
