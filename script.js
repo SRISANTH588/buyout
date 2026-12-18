@@ -483,7 +483,6 @@ function assessServiceability(coords) {
   document.getElementById("delivery-kicker").textContent=covered?"BUYIT in":"We're not in your area yet";
   document.getElementById("delivery-eta").textContent=covered?"8 minutes":"Unserviceable area";
   document.querySelector(".delivery-distance").hidden=!covered;
-  document.getElementById("unserviceable-page").hidden=covered;
   if (covered) {
     localStorage.setItem("buyit-customer-location",JSON.stringify(coords));
     setServiceStatus("Great news! An officially listed BUYIT store serves your location.","serviceable");
@@ -491,7 +490,6 @@ function assessServiceability(coords) {
   } else {
     localStorage.removeItem("buyit-customer-location");
     setServiceStatus("Sorry, BUYIT is not serviceable at this location yet. We’ll update coverage when a store is officially added.","unserviceable");
-    renderSavedAddresses();
     closeModal("location-modal");
   }
   customerCoordinates=covered?coords:null;
@@ -524,13 +522,10 @@ function requestCustomerLocation() {
   },{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
 }
 function skipLocation() {
-  document.getElementById("location-text").textContent="Not serviceable";
-  document.getElementById("delivery-kicker").textContent="We're not in your area yet";
-  document.getElementById("delivery-eta").textContent="Unserviceable area";
+  document.getElementById("location-text").textContent="Choose delivery location";
+  document.getElementById("delivery-kicker").textContent="Set delivery location";
+  document.getElementById("delivery-eta").textContent="Check availability";
   document.querySelector(".delivery-distance").hidden=true;
-  document.getElementById("unserviceable-page").hidden=false;
-  document.body.classList.add("is-unserviceable");
-  renderSavedAddresses();
   setServiceStatus("Location skipped. Serviceability is not confirmed; choose a location before ordering.","unserviceable");
   closeModal("location-modal");
 }
