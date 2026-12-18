@@ -117,13 +117,13 @@
 <!-- LOCATION MODAL -->
 <div class="modal-overlay" id="location-modal" onclick="closeModalOutside(event,'location-modal')">
   <div class="modal-box">
-    <button class="modal-close" aria-label="Close location prompt" onclick="skipLocation()"><i class="fas fa-xmark"></i></button>
+    <button type="button" class="modal-close" aria-label="Close location prompt" onclick="skipLocation(event)"><i class="fas fa-xmark"></i></button>
     <div class="modal-icon-header"><i class="fas fa-location-dot"></i></div>
     <h3>Choose your delivery location</h3>
     <p class="modal-sub">Allow location access to check whether an officially listed BUYIT store serves you.</p>
     <p id="location-service-status" class="location-service-status" aria-live="polite">Serviceability is not confirmed. We only serve areas covered by a store added by BUYIT.</p>
     <button class="btn-primary" onclick="requestCustomerLocation()"><i class="fas fa-location-crosshairs"></i> Use my location</button>
-    <button class="location-skip" onclick="skipLocation()">Skip for now</button>
+    <button type="button" class="location-skip" onclick="skipLocation(event)">Skip for now</button>
   </div>
 </div>
 
@@ -481,7 +481,7 @@
   </div>
 </footer>
 
-<script src="script.js" defer></script>
+<script src="script.js?v=skip-location-2" defer></script>
 <script type="module" src="theme-engine.js"></script>
 </body>
 </html>

@@ -522,14 +522,20 @@ function requestCustomerLocation() {
     setServiceStatus(message,"unserviceable");
   },{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
 }
-function skipLocation() {
+function skipLocation(event) {
+  event?.preventDefault();
+  event?.stopPropagation();
   locationPromptSkipped=true;
-  document.getElementById("location-text").textContent="Choose delivery location";
-  document.getElementById("delivery-kicker").textContent="Set delivery location";
-  document.getElementById("delivery-eta").textContent="Check availability";
-  document.querySelector(".delivery-distance").hidden=true;
-  setServiceStatus("Location skipped. Serviceability is not confirmed; choose a location before ordering.","unserviceable");
   closeModal("location-modal");
+  const locationText=document.getElementById("location-text");
+  if(locationText)locationText.textContent="Choose delivery location";
+  const kicker=document.getElementById("delivery-kicker");
+  if(kicker)kicker.textContent="Set delivery location";
+  const eta=document.getElementById("delivery-eta");
+  if(eta)eta.textContent="Check availability";
+  const distance=document.querySelector(".delivery-distance");
+  if(distance)distance.hidden=true;
+  setServiceStatus("Location skipped. Serviceability is not confirmed; choose a location before ordering.","unserviceable");
 }
 function beginLocationSetup() {
   if(locationPromptSkipped)return;
