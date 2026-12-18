@@ -1,3 +1,4 @@
+import "../theme-engine.js";
 import { auth, db, fb } from "../firebase/client.js";
 import { currentProfile } from "./roles.js";
 

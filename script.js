@@ -49,12 +49,40 @@ let products = [
   { id:48, name:"Ice Cream Tub",   emoji:"🍨", category:"icecream",  price:149, mrp:199, weight:"500ml",         disc:25 },
 ];
 
-let cart = {};
+let cart = (()=>{
+  try {
+    const saved=JSON.parse(localStorage.getItem("buyit-cart")||"{}"),restored={};
+    for(const [id,item] of Object.entries(saved)){
+      const product=products.find(p=>String(p.id)===String(id)),qty=Number(item?.qty);
+      if(Number.isInteger(qty)&&qty>0&&qty<100)restored[id]={...(product||item),id:product?.id||item?.id||id,qty};
+    }
+    return restored;
+  } catch { return {}; }
+})();
+let wishlist = new Set((()=>{try{return JSON.parse(localStorage.getItem("buyit-wishlist")||"[]").map(String);}catch{return [];}})());
 let currentCategory = "all";
+let wishlistOnly = false;
+let currentSort = "relevance";
 let deliveryAddress = {label:"Home", addressLine:"Hyderabad, Telangana"};
 let firebaseAuth = null;
+let authReady = Promise.resolve(null);
+let customerOrders = [];
+let focusedProductId = null;
+let appliedCoupon = null;
 let isFirebaseConfigured = false;
 let catalogUnsubscribe = null;
+const categoryImages={
+  fruits:"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=640&q=85",
+  vegetables:"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=640&q=85",
+  dairy:"https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&w=640&q=85",
+  snacks:"https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=640&q=85",
+  beverages:"https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=640&q=85",
+  bakery:"https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=640&q=85",
+  household:"https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=640&q=85",
+  personal:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=640&q=85",
+  icecream:"https://images.unsplash.com/photo-1501446529957-6226bd447c46?auto=format&fit=crop&w=640&q=85"
+};
+function escapeHtml(value=""){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 
 function renderProducts(list) {
   const grid = document.getElementById("products-grid");
@@ -62,48 +90,72 @@ function renderProducts(list) {
 
   if (!list.length) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:80px 20px;color:#8a8a8a">
-      <div style="font-size:3rem;margin-bottom:12px">🔍</div>
-      <p style="font-weight:700;font-size:1rem;color:#1c1c1c">No products found</p>
-      <small>Try a different search or category</small>
+      <div style="font-size:3rem;margin-bottom:12px">${wishlistOnly?"♡":"🔍"}</div>
+      <p style="font-weight:700;font-size:1rem;color:#1c1c1c">${wishlistOnly?"Your wishlist is empty":"No products found"}</p>
+      <small>${wishlistOnly?"Save products with the heart button to find them here":"Try a different search or category"}</small>
     </div>`;
     return;
   }
 
-  grid.innerHTML = list.map(p => `
+  grid.innerHTML = list.map(p => {
+  const imageUrl=typeof p.imageUrl==="string"&&p.imageUrl.startsWith("https://")?p.imageUrl:(categoryImages[p.category]||"");
+  return `
   <div class="product-card">
       <div class="p-img">
-        <div class="p-emoji">${p.emoji}</div>
-        <div class="p-disc">${p.disc}% OFF</div>
-        <button class="p-wishlist" aria-label="Add ${p.name} to wishlist"><i class="fas fa-heart"></i></button>
+        ${imageUrl?`<img class="p-product-image" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">`:""}
+        <div class="p-emoji" ${imageUrl?"hidden":""}>${escapeHtml(p.emoji||"🛍️")}</div>
+        <div class="p-disc">${Number(p.disc)||0}% OFF</div>
+        <button class="p-wishlist ${wishlist.has(String(p.id))?"is-saved":""}" onclick="toggleWishlistItem(decodeURIComponent('${encodeURIComponent(String(p.id))}'))" aria-label="${wishlist.has(String(p.id))?"Remove":"Add"} ${escapeHtml(p.name)} ${wishlist.has(String(p.id))?"from":"to"} wishlist" aria-pressed="${wishlist.has(String(p.id))}"><i class="fas fa-heart"></i></button>
       </div>
       <div class="p-body">
         <div class="p-mins"><i class="fas fa-bolt"></i> AREA ESTIMATE</div>
-        <div class="p-name">${p.name}</div>
-        <div class="p-weight">${p.weight}</div>
+        <div class="p-name" role="button" tabindex="0" onclick="openProductDetails(decodeURIComponent('${encodeURIComponent(String(p.id))}'))" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProductDetails(decodeURIComponent('${encodeURIComponent(String(p.id))}'))}">${escapeHtml(p.name)}</div>
+        <div class="p-weight">${escapeHtml(p.weight)}</div>
         <div class="p-footer">
           <div class="p-prices">
-            <span class="p-price">₹${p.price}</span>
-            <span class="p-mrp">₹${p.mrp}</span>
+            <span class="p-price">₹${Number(p.price)||0}</span>
+            <span class="p-mrp">₹${Number(p.mrp)||0}</span>
           </div>
           <div id="btn-${p.id}">${getBtnHTML(p.id)}</div>
         </div>
       </div>
     </div>
-  `).join("");
+  `}).join("");
 }
 
 function getBtnHTML(id) {
   const qty = cart[id]?.qty || 0;
-  if (!qty) return `<button class="add-btn" onclick="addToCart(${id})">ADD</button>`;
+  const safeId=encodeURIComponent(String(id));
+  if (!qty) return `<button class="add-btn" onclick="addToCart(decodeURIComponent('${safeId}'))">ADD</button>`;
   return `<div class="qty-ctrl">
-    <button onclick="changeQty(${id},-1)">−</button>
+    <button onclick="changeQty(decodeURIComponent('${safeId}'),-1)">−</button>
     <span>${qty}</span>
-    <button onclick="changeQty(${id},1)">+</button>
+    <button onclick="changeQty(decodeURIComponent('${safeId}'),1)">+</button>
   </div>`;
 }
 
+function openProductDetails(id){
+  const product=products.find(item=>String(item.id)===String(id));if(!product)return;
+  focusedProductId=String(product.id);
+  const imageUrl=typeof product.imageUrl==="string"&&product.imageUrl.startsWith("https://")?product.imageUrl:(categoryImages[product.category]||"");
+  document.getElementById("detail-image").innerHTML=imageUrl?`<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(product.name)}">`:`<span>${escapeHtml(product.emoji||"🛍️")}</span>`;
+  document.getElementById("detail-brand").textContent=product.brand||"BUYIT FAVOURITE";
+  document.getElementById("detail-name").textContent=product.name;
+  document.getElementById("detail-description").textContent=product.description||`${product.name} selected for your everyday basket. Final availability is confirmed for your store at checkout.`;
+  document.getElementById("detail-price").textContent=`₹${Number(product.price)||0}`;
+  document.getElementById("detail-mrp").textContent=Number(product.mrp)>Number(product.price)?`₹${product.mrp}`:"";
+  document.getElementById("detail-discount").textContent=Number(product.disc)>0?`${Number(product.disc)}% off`:"";
+  document.getElementById("detail-availability").textContent=customerCoordinates?"Your delivery area is serviceable. Store stock is confirmed when you place your order.":"Set your location to check whether delivery is available.";
+  const related=products.filter(item=>String(item.id)!==String(product.id)&&item.category===product.category).slice(0,4);
+  document.getElementById("detail-related").innerHTML=related.length?`<b>You might also like</b><div>${related.map(item=>`<button type="button" onclick="openProductDetails(decodeURIComponent('${encodeURIComponent(String(item.id))}'))"><span>${escapeHtml(item.emoji||"🛍️")}</span>${escapeHtml(item.name)}</button>`).join("")}</div>`:"";
+  document.getElementById("detail-add").onclick=()=>{addToCart(focusedProductId);closeModal("product-detail-modal");};
+  document.getElementById("detail-buy").onclick=()=>{addToCart(focusedProductId);closeModal("product-detail-modal");document.getElementById("cart-drawer").classList.add("open");document.getElementById("cart-overlay").classList.add("open");};
+  openModal("product-detail-modal");
+}
+
 function addToCart(id) {
-  cart[id] = { ...products.find(p => p.id === id), qty: 1 };
+  const product=products.find(p=>String(p.id)===String(id));if(!product)return;
+  cart[id] = { ...product, qty: (cart[id]?.qty||0)+1 };
   updateUI(id);
 }
 
@@ -121,16 +173,18 @@ function updateUI(id) {
 }
 
 function syncCart() {
+  try { localStorage.setItem("buyit-cart",JSON.stringify(cart)); } catch {}
   const items = Object.values(cart);
   const qty = items.reduce((s, i) => s + i.qty, 0);
   const sub = items.reduce((s, i) => s + i.price * i.qty, 0);
-  const grand = sub + 5;
+  const discount=appliedCoupon?calculateCouponDiscount(appliedCoupon,sub):0;
+  const grand = Math.max(0,sub-discount) + 5;
 
   document.getElementById("cart-count").textContent = qty;
   document.getElementById("nav-cart-price").textContent = qty ? `₹${grand}` : "₹0";
 
-  renderCartPanel(items, sub, grand);
-  renderCartDrawer(items, sub, grand);
+  renderCartPanel(items, sub, grand,discount);
+  renderCartDrawer(items, sub, grand,discount);
 
   const bar = document.getElementById("bottom-bar");
   if (qty > 0) {
@@ -142,7 +196,22 @@ function syncCart() {
   }
 }
 
-function renderCartPanel(items, sub, grand) {
+function calculateCouponDiscount(coupon,subtotal){
+  if(!coupon||subtotal<coupon.minimumSubtotal)return 0;
+  let discount=coupon.discountType==="percent"?subtotal*coupon.value/100:coupon.value;
+  if(coupon.maxDiscount>0)discount=Math.min(discount,coupon.maxDiscount);
+  return Math.max(0,Math.min(subtotal,Math.floor(discount)));
+}
+function syncCouponFields(discount=0){
+  ["panel","drawer"].forEach(place=>{
+    const input=document.getElementById(`coupon-code-${place}`),status=document.getElementById(`coupon-status-${place}`),row=document.getElementById(`${place}-discount-row`),amount=document.getElementById(`${place}-coupon-discount`);
+    if(input&&appliedCoupon)input.value=appliedCoupon.code;
+    if(status)status.textContent=appliedCoupon?`Applied ${appliedCoupon.code} · −₹${discount}`:"";
+    if(row)row.hidden=!discount;if(amount)amount.textContent=`−₹${discount}`;
+  });
+}
+
+function renderCartPanel(items, sub, grand,discount=0) {
   const container = document.getElementById("cart-panel-items");
   const footer = document.getElementById("cart-panel-footer");
 
@@ -164,14 +233,15 @@ function renderCartPanel(items, sub, grand) {
         <div class="cp-item-price">₹${i.price} × ${i.qty} = ₹${i.price * i.qty}</div>
       </div>
       <div class="qty-ctrl">
-        <button onclick="changeQty(${i.id},-1)">−</button>
+        <button onclick="changeQty(decodeURIComponent('${encodeURIComponent(String(i.id))}'),-1)">−</button>
         <span>${i.qty}</span>
-        <button onclick="changeQty(${i.id},1)">+</button>
+        <button onclick="changeQty(decodeURIComponent('${encodeURIComponent(String(i.id))}'),1)">+</button>
       </div>
     </div>
   `).join("");
 
   document.getElementById("item-total").textContent = `₹${sub}`;
+  syncCouponFields(discount);
   document.getElementById("grand-total").textContent = `₹${grand}`;
   const totalQty = items.reduce((s, i) => s + i.qty, 0);
   document.getElementById("checkout-count").textContent = totalQty;
@@ -179,7 +249,7 @@ function renderCartPanel(items, sub, grand) {
   footer.style.display = "block";
 }
 
-function renderCartDrawer(items, sub, grand) {
+function renderCartDrawer(items, sub, grand,discount=0) {
   const container = document.getElementById("cart-drawer-items");
   const footer = document.getElementById("cart-drawer-footer");
 
@@ -199,14 +269,16 @@ function renderCartDrawer(items, sub, grand) {
         <div class="cp-item-price">₹${i.price} × ${i.qty} = ₹${i.price * i.qty}</div>
       </div>
       <div class="qty-ctrl">
-        <button onclick="changeQty(${i.id},-1)">−</button>
+        <button onclick="changeQty(decodeURIComponent('${encodeURIComponent(String(i.id))}'),-1)">−</button>
         <span>${i.qty}</span>
-        <button onclick="changeQty(${i.id},1)">+</button>
+        <button onclick="changeQty(decodeURIComponent('${encodeURIComponent(String(i.id))}'),1)">+</button>
       </div>
     </div>
   `).join("");
 
-  document.getElementById("drawer-subtotal").textContent = `₹${grand}`;
+  document.getElementById("drawer-subtotal").textContent = `₹${sub}`;
+  document.getElementById("drawer-total").textContent = `₹${grand}`;
+  syncCouponFields(discount);
   footer.style.display = "block";
 }
 
@@ -215,25 +287,90 @@ function toggleCart() {
   document.getElementById("cart-overlay").classList.toggle("open");
 }
 
-function checkout() {
+async function checkout() {
   if (!Object.keys(cart).length) return;
   if (!customerCoordinates) { setServiceStatus("Select a serviceable location before placing an order.","unserviceable"); openModal("location-modal"); return; }
+  await authReady;
   if (!firebaseAuth?.currentUser) { openModal("login-modal"); return; }
-  const orderAddress={...deliveryAddress,...customerCoordinates};
-  import("./services/orders.js").then(({placeOrder})=>placeOrder(Object.values(cart).map(p=>({id:p.id,qty:p.qty})),orderAddress)).then(order=>{
+  const paymentMethod=document.getElementById("payment-method-drawer")?.value||document.getElementById("payment-method-panel")?.value||"razorpay";
+  const checkoutButtons=[...document.querySelectorAll(".checkout-btn")];checkoutButtons.forEach(button=>button.disabled=true);
+  const orderAddress={...deliveryAddress,...customerCoordinates};let order;
+  try {
+    const [{placeOrder},payments]=await Promise.all([import("./services/orders.js"),import("./services/payments.js")]);
+    order=await placeOrder(Object.values(cart).map(p=>({id:p.id,qty:p.qty})),orderAddress,paymentMethod,appliedCoupon?.code||"");
+    if(paymentMethod==="cod"){
+      completeCheckout(order,"Order placed. Cash on delivery selected.");return;
+    }
+    let payment,loaded;
+    try{payment=await payments.createRazorpayOrder(order.orderId);loaded=await payments.loadRazorpayCheckout();}
+    catch(error){await payments.failUnpaidOrder(order.orderId).catch(()=>{});throw error;}
+    if(!loaded||!window.Razorpay){await payments.failUnpaidOrder(order.orderId).catch(()=>{});throw new Error("Razorpay checkout is unavailable. Please try again.");}
+    let verificationStarted=false;
+    const checkout=new window.Razorpay({key:payment.keyId,amount:payment.amount,currency:payment.currency,order_id:payment.id,name:"BUYIT",description:"Quick-commerce order",prefill:{contact:firebaseAuth.currentUser.phoneNumber||""},theme:{color:getComputedStyle(document.documentElement).getPropertyValue("--primary").trim()},
+      handler:async response=>{verificationStarted=true;try{await payments.verifyRazorpayPayment({orderId:order.orderId,paymentId:response.razorpay_payment_id,signature:response.razorpay_signature});completeCheckout(order,"Payment verified. Your order is confirmed.");}catch(error){alert(`Payment was received but could not be verified yet. Keep order ${order.orderId} for support. ${error.message||""}`);}},
+      modal:{ondismiss:()=>{if(!verificationStarted)payments.failUnpaidOrder(order.orderId).catch(()=>{});}}
+    });
+    checkout.on("payment.failed",response=>{payments.failUnpaidOrder(order.orderId).catch(()=>{});alert(response.error?.description||"Payment failed. Your order was cancelled and reserved stock released.");});
+    checkout.open();
+  } catch(error){alert(error.message||"Checkout could not be completed.");}
+  finally{checkoutButtons.forEach(button=>button.disabled=false);}
+}
+
+function completeCheckout(order,message){
     document.getElementById("cart-drawer").classList.remove("open");
     document.getElementById("cart-overlay").classList.remove("open");
     document.getElementById("order-num").textContent=order.orderId.slice(-8).toUpperCase();
-    document.querySelector("#order-modal .modal-sub").textContent="Your order is placed. We'll update its progress here.";
+    document.querySelector("#order-modal .modal-sub").textContent=message;
     openModal("order-modal"); clearCart();
-  }).catch(e=>alert(e.message));
 }
+
+async function openAccount(){
+  await authReady;
+  document.getElementById("account-phone").textContent=firebaseAuth?.currentUser?.phoneNumber||"Sign in to access orders and saved details.";
+  openModal("account-modal");loadCustomerOrders();
+}
+function openProfileSection(title){if(window.showToast)window.showToast(`${title} settings are coming soon.`,"info");}
+function setAppearance(mode){
+  document.documentElement.dataset.appearance="light";
+  try{localStorage.setItem("buyit-appearance","light");}catch{}
+  document.querySelectorAll("[data-appearance]").forEach(button=>{const selected=button.dataset.appearance==="light";button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected));});
+}
+async function loadCustomerOrders(){
+  const list=document.getElementById("customer-order-list");
+  if(!firebaseAuth?.currentUser){list.textContent="Sign in to see your order history.";return;}
+  list.textContent="Loading your orders…";
+  try{
+    const {db,fb}=await import("./firebase/client.js");
+    const snapshot=await fb.getDocs(fb.query(fb.collection(db,"orders"),fb.where("customerId","==",firebaseAuth.currentUser.uid),fb.limit(30)));
+    customerOrders=snapshot.docs.map(doc=>({id:doc.id,...doc.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    list.innerHTML=customerOrders.map(order=>`<article class="customer-order"><div><b>Order #${escapeHtml(order.id.slice(-8).toUpperCase())}</b><span>${escapeHtml(order.status||"Placed")} · ${escapeHtml(order.paymentStatus||"pending")}</span></div><strong>₹${Number(order.total||0)}</strong><button type="button" onclick="reorderCustomerOrder('${escapeHtml(order.id)}')">Reorder</button></article>`).join("")||"<p>You have no orders yet.</p>";
+  }catch(error){list.textContent=error.message||"Could not load order history.";}
+}
+function reorderCustomerOrder(orderId){
+  const order=customerOrders.find(item=>item.id===orderId);if(!order)return;
+  let added=0,unavailable=0;
+  for(const item of order.items||[]){const product=products.find(p=>String(p.id)===String(item.productId));if(!product){unavailable++;continue;}const key=String(product.id);cart[key]={...product,qty:(cart[key]?.qty||0)+Number(item.quantity||0)};added++;}
+  Object.values(cart).forEach(product=>{const button=document.getElementById(`btn-${product.id}`);if(button)button.innerHTML=getBtnHTML(product.id);});
+  syncCart();closeModal("account-modal");toggleCart();
+  if(unavailable&&window.showToast)window.showToast(`${unavailable} item${unavailable>1?"s are":" is"} no longer available in this catalogue.`,"warning");
+  if(!added&&window.showToast)window.showToast("No items from that order are currently available.","info");
+}
+async function signOutCustomer(){
+  if(!firebaseAuth?.currentUser){closeModal("account-modal");openModal("login-modal");return;}
+  try{const {fb}=await import("./firebase/client.js");await fb.signOut(firebaseAuth);customerOrders=[];closeModal("account-modal");openModal("login-modal");}
+  catch(error){alert(error.message||"Could not sign out.");}
+}
+
+setAppearance("light");
 
 function clearCart() {
   cart = {};
+  appliedCoupon=null;
+  ["panel","drawer"].forEach(place=>{const input=document.getElementById(`coupon-code-${place}`),status=document.getElementById(`coupon-status-${place}`);if(input)input.value="";if(status)status.textContent="";});
+  try { localStorage.removeItem("buyit-cart"); } catch {}
   syncCart();
   document.querySelectorAll("[id^='btn-']").forEach(el => {
-    const id = parseInt(el.id.replace("btn-", ""));
+    const id = el.id.slice(4);
     el.innerHTML = getBtnHTML(id);
   });
 }
@@ -271,9 +408,50 @@ function applyFilters() {
   const aliases={"bath-body":"personal",hair:"personal","beauty-cosmetics":"personal","feminine-hygiene":"personal","baby-care":"personal","health-pharma":"personal","sexual-wellness":"personal","cleaners-repellents":"household"};
   if (currentCategory === "vegetables") list=list.filter(p=>["vegetables","fruits"].includes(p.category));
   else if (currentCategory !== "all") list = list.filter(p => p.category === (aliases[currentCategory]||currentCategory));
+  if(wishlistOnly)list=list.filter(p=>wishlist.has(String(p.id)));
   if (q) list = list.filter(p => p.name.toLowerCase().includes(q));
+  if(currentSort==="price-asc")list=[...list].sort((a,b)=>Number(a.price)-Number(b.price));
+  if(currentSort==="discount")list=[...list].sort((a,b)=>Number(b.disc)-Number(a.disc));
   renderProducts(list);
 }
+
+function syncWishlistButton(){
+  const count=document.getElementById("wishlist-count"),button=document.getElementById("wishlist-toggle");
+  if(count)count.textContent=wishlist.size;
+  if(button){button.classList.toggle("active",wishlistOnly);button.setAttribute("aria-pressed",String(wishlistOnly));}
+}
+function toggleWishlistItem(id){
+  const key=String(id);if(wishlist.has(key))wishlist.delete(key);else wishlist.add(key);
+  try{localStorage.setItem("buyit-wishlist",JSON.stringify([...wishlist]));}catch{}
+  syncWishlistButton();applyFilters();
+}
+function toggleWishlistView(){wishlistOnly=!wishlistOnly;syncWishlistButton();applyFilters();document.getElementById("products-grid").scrollIntoView({behavior:"smooth",block:"start"});}
+async function applyCoupon(source="drawer"){
+  const place=source==="panel"?"panel":"drawer",input=document.getElementById(`coupon-code-${place}`),status=document.getElementById(`coupon-status-${place}`),code=input?.value.trim();
+  if(!code){if(status)status.textContent="Enter a coupon code.";return;}
+  try{
+    const {getActiveCoupon}=await import("./services/promotions.js"),coupon=await getActiveCoupon(code);
+    const subtotal=Object.values(cart).reduce((sum,item)=>sum+Number(item.price||0)*Number(item.qty||0),0);
+    if(subtotal<coupon.minimumSubtotal)throw new Error(`Add ₹${Math.ceil(coupon.minimumSubtotal-subtotal)} more to use ${coupon.code}.`);
+    appliedCoupon=coupon;["panel","drawer"].forEach(name=>{const field=document.getElementById(`coupon-code-${name}`);if(field)field.value=coupon.code;});
+    syncCart();
+  }catch(error){if(status)status.textContent=error.message||"Coupon could not be applied.";}
+}
+function removeCoupon(){
+  appliedCoupon=null;["panel","drawer"].forEach(name=>{const input=document.getElementById(`coupon-code-${name}`),status=document.getElementById(`coupon-status-${name}`);if(input)input.value="";if(status)status.textContent="Coupon removed.";});syncCart();
+}
+
+document.querySelectorAll(".sort-btn").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".sort-btn").forEach(item=>item.classList.toggle("active",item===button));
+  currentSort=button.dataset.sort||"relevance";applyFilters();
+}));
+document.getElementById("voice-search")?.addEventListener("click",()=>{
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){if(window.showToast)window.showToast("Voice search is not supported in this browser.","info");else alert("Voice search is not supported in this browser.");return;}
+  const recognition=new SpeechRecognition();recognition.lang="en-IN";recognition.interimResults=false;
+  recognition.onresult=event=>{document.getElementById("search-input").value=event.results[0][0].transcript;applyFilters();};
+  recognition.onerror=()=>{if(window.showToast)window.showToast("Could not hear that. Try typing your search.","info");else alert("Could not hear that. Try typing your search.");};recognition.start();
+});
 
 let customerCoordinates = null;
 let activeServiceStores = [];
@@ -301,6 +479,11 @@ function assessServiceability(coords) {
   });
   const label=`${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`;
   document.getElementById("location-text").textContent=covered?"Location confirmed":"Not serviceable";
+  document.body.classList.toggle("is-unserviceable",!covered);
+  document.getElementById("delivery-kicker").textContent=covered?"BUYIT in":"We're not in your area yet";
+  document.getElementById("delivery-eta").textContent=covered?"8 minutes":"Unserviceable area";
+  document.querySelector(".delivery-distance").hidden=!covered;
+  document.getElementById("unserviceable-page").hidden=covered;
   if (covered) {
     localStorage.setItem("buyit-customer-location",JSON.stringify(coords));
     setServiceStatus("Great news! An officially listed BUYIT store serves your location.","serviceable");
@@ -308,9 +491,27 @@ function assessServiceability(coords) {
   } else {
     localStorage.removeItem("buyit-customer-location");
     setServiceStatus("Sorry, BUYIT is not serviceable at this location yet. We’ll update coverage when a store is officially added.","unserviceable");
+    renderSavedAddresses();
+    closeModal("location-modal");
   }
   customerCoordinates=covered?coords:null;
   if(!covered) document.getElementById("location-text").setAttribute("aria-label",`Not serviceable near ${label}`);
+}
+function renderSavedAddresses(){
+  const list=document.getElementById("saved-address-list");
+  if(!list)return;
+  let addresses=[];
+  try{addresses=JSON.parse(localStorage.getItem("buyit-saved-addresses")||"[]");}catch{}
+  if(!Array.isArray(addresses))addresses=[];
+  if(!addresses.length){list.innerHTML='<p class="saved-address-empty">No saved addresses yet. Add another delivery location to check coverage.</p>';return;}
+  list.replaceChildren(...addresses.map(address=>{
+    const button=document.createElement("button");button.type="button";button.className="saved-address-card";button.onclick=()=>openModal("location-modal");
+    const icon=document.createElement("i");icon.className="fas fa-house";
+    const details=document.createElement("span");
+    const title=document.createElement("b");title.textContent=String(address.label||address.name||"Saved address");
+    const line=document.createElement("small");line.textContent=String(address.addressLine||address.address||address.formattedAddress||"");
+    details.append(title,line);button.append(icon,details);return button;
+  }));
 }
 function requestCustomerLocation() {
   if(!navigator.geolocation){setServiceStatus("Location access is not supported by this browser. You can skip for now.","unserviceable");return;}
@@ -324,6 +525,12 @@ function requestCustomerLocation() {
 }
 function skipLocation() {
   document.getElementById("location-text").textContent="Not serviceable";
+  document.getElementById("delivery-kicker").textContent="We're not in your area yet";
+  document.getElementById("delivery-eta").textContent="Unserviceable area";
+  document.querySelector(".delivery-distance").hidden=true;
+  document.getElementById("unserviceable-page").hidden=false;
+  document.body.classList.add("is-unserviceable");
+  renderSavedAddresses();
   setServiceStatus("Location skipped. Serviceability is not confirmed; choose a location before ordering.","unserviceable");
   closeModal("location-modal");
 }
@@ -383,6 +590,8 @@ if (launchSplash) {
 window.setTimeout(beginLocationSetup,2750);
 
 renderProducts(products);
+syncCart();
+syncWishlistButton();
 
 // The storefront remains usable from a local file for browsing. Firebase's
 // browser modules are loaded only when the app is served from a web origin.
@@ -392,6 +601,7 @@ if (location.protocol !== "file:") {
     if(!isFirebaseConfigured) { serviceStoresLoaded=true;if(pendingLocationCoordinates)assessServiceability(pendingLocationCoordinates);return; }
     const client=await import("./firebase/client.js");
     firebaseAuth=client.auth;
+    authReady=new Promise(resolve=>{if(!firebaseAuth){resolve(null);return;}client.fb.onAuthStateChanged(firebaseAuth,user=>resolve(user));});
     const coverage=await import("./services/serviceability.js");
     coverage.subscribeActiveStores(stores=>{
       activeServiceStores=stores;serviceStoresLoaded=true;
@@ -401,9 +611,14 @@ if (location.protocol !== "file:") {
     const catalog=await import("./services/catalog.js");
     catalogUnsubscribe=catalog.subscribeProducts(remote=>{
       products=remote.map(p=>({id:p.id,emoji:p.emoji||"🛍️",category:p.category||"all",weight:p.variantLabel||p.unit||"1 pack",mrp:p.mrp??p.price,disc:p.discountPercent||0,...p}));
-      applyFilters();
+      for(const [id,item] of Object.entries(cart)){const fresh=products.find(p=>String(p.id)===String(id));if(fresh)cart[id]={...fresh,qty:item.qty};}
+      syncCart();applyFilters();
     },error=>console.error("Product subscription failed",error));
   }).catch(error=>console.warn("Live catalogue unavailable; showing the local browsing catalogue.",error));
 } else {
   serviceStoresLoaded=true;
+}
+
+if(location.protocol!=="file:"&&"serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(error=>console.warn("Offline app shell is unavailable.",error)));
 }

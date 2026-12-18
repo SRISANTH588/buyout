@@ -1,3 +1,4 @@
+import "../theme-engine.js";
 import { auth } from "../firebase/client.js";
 import { requestPhoneCode, confirmPhoneCode } from "./auth.js";
 

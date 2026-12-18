@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#0c831f"/>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <link rel="icon" href="buyit-icon.svg" type="image/svg+xml"/>
   <title>BUYIT | India’s Last Minute App</title>
   <link rel="stylesheet" href="style.css"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -34,28 +37,51 @@
   </div>
 
   <div class="nav-location" onclick="openModal('location-modal')">
-    <div class="loc-deliver">Deliver to</div>
+    <div class="loc-deliver"><span id="delivery-kicker">BUYIT in</span><strong id="delivery-eta">8 minutes</strong><span class="delivery-distance"><i class="fas fa-store"></i> 1.5 km away</span></div>
     <div class="loc-place">
-      <i class="fas fa-location-dot"></i>
+      <strong class="loc-home" hidden>HOME</strong><span class="loc-dash" hidden>-</span>
       <span id="location-text">Not serviceable</span>
       <i class="fas fa-chevron-down"></i>
     </div>
   </div>
 
+  <label class="theme-quick-select" title="Preview a seasonal storefront theme">
+    <i class="fas fa-palette" aria-hidden="true"></i>
+    <select id="storefront-theme-select" aria-label="Choose storefront theme">
+      <option value="default">Everyday</option>
+      <option value="christmas">Winter Market</option>
+      <option value="sankranti">Kite Festival</option>
+      <option value="pongal">Harvest Celebration</option>
+      <option value="diwali">Festival of Lights</option>
+      <option value="holi">Colour Festival</option>
+      <option value="newyear">Midnight Celebration</option>
+      <option value="ugadi">New Beginnings</option>
+      <option value="valentines">Little Moments</option>
+      <option value="eid">Gather &amp; Share</option>
+      <option value="onam">Harvest Table</option>
+      <option value="summer">Bright Days</option>
+      <option value="winter">Cosy Season</option>
+    </select>
+  </label>
+
   <div class="nav-search">
     <i class="fas fa-magnifying-glass"></i>
     <input type="text" id="search-input" placeholder='Search for groceries, snacks, beverages...'/>
+    <button class="voice-search" id="voice-search" type="button" aria-label="Search by voice" title="Search by voice"><i class="fas fa-microphone"></i></button>
     <span class="search-kbd">⌘K</span>
   </div>
 
   <div class="nav-right">
-    <button class="nav-icon-btn" title="Offers">
-      <i class="fas fa-percent"></i>
-      <span class="nav-btn-label">Offers</span>
+    <button class="nav-icon-btn nav-rewards" type="button" onclick="openProfileSection('BUYIT Rewards')" title="BUYIT Rewards">
+      <i class="fas fa-coins"></i>
+      <span class="nav-btn-label">₹0</span>
     </button>
-    <button class="nav-icon-btn" onclick="openModal('login-modal')" title="Account">
+    <button class="nav-icon-btn" onclick="openAccount()" title="Account">
       <i class="fas fa-user"></i>
       <span class="nav-btn-label">Account</span>
+    </button>
+    <button class="nav-icon-btn wishlist-nav-btn" id="wishlist-toggle" type="button" onclick="toggleWishlistView()" title="Wishlist" aria-pressed="false">
+      <i class="fas fa-heart"></i><span class="nav-btn-label">Wishlist</span><span class="wishlist-count" id="wishlist-count">0</span>
     </button>
     <button class="nav-cart-btn" onclick="toggleCart()">
       <div class="cart-icon-wrap">
@@ -82,6 +108,11 @@
     <span class="strip-item"><i class="fas fa-rotate-left"></i> Easy 7-day returns</span>
   </div>
 </div>
+
+<div id="festival-banner" class="festival-banner" hidden aria-live="polite">
+  <strong></strong><span></span>
+</div>
+<div id="festival-effects" class="festival-effects" aria-hidden="true"></div>
 
 <!-- LOCATION MODAL -->
 <div class="modal-overlay" id="location-modal" onclick="closeModalOutside(event,'location-modal')">
@@ -117,6 +148,50 @@
       <button class="social-btn"><i class="fab fa-apple"></i> Apple</button>
     </div>
     <p class="modal-terms">By continuing, you agree to our <a href="terms.html">Terms and Conditions</a> & Privacy Policy</p>
+  </div>
+</div>
+
+<!-- CUSTOMER ACCOUNT AND ORDER HISTORY -->
+<div class="modal-overlay" id="product-detail-modal" onclick="closeModalOutside(event,'product-detail-modal')">
+  <div class="modal-box product-detail-box">
+    <button class="modal-close" aria-label="Close product details" onclick="closeModal('product-detail-modal')"><i class="fas fa-xmark"></i></button>
+    <div class="product-detail-image" id="detail-image"></div>
+    <span class="product-detail-brand" id="detail-brand"></span>
+    <h3 id="detail-name"></h3>
+    <p id="detail-description" class="modal-sub"></p>
+    <div class="product-detail-price"><b id="detail-price"></b><del id="detail-mrp"></del><span id="detail-discount"></span></div>
+    <p id="detail-availability" class="product-detail-availability">Store stock is confirmed at checkout.</p>
+    <div id="detail-related" class="detail-related"></div>
+    <div class="detail-actions"><button class="btn-primary" id="detail-add">Add to cart</button><button class="detail-buy" id="detail-buy">Buy now</button></div>
+  </div>
+</div>
+
+<!-- CUSTOMER ACCOUNT AND ORDER HISTORY -->
+<div class="modal-overlay" id="account-modal" onclick="closeModalOutside(event,'account-modal')">
+  <div class="modal-box account-box">
+    <header class="profile-header"><button aria-label="Back to shopping" onclick="closeModal('account-modal')"><i class="fas fa-arrow-left"></i></button><b>Profile</b><span></span></header>
+    <div class="profile-content">
+      <h2>Your account</h2><p id="account-phone" class="modal-sub"><i class="fas fa-phone"></i> Sign in to access orders and saved details.</p>
+      <button class="profile-birthday" type="button"><span><b>Add your birthday</b><small>Enter details ›</small></span><i class="fas fa-cake-candles"></i></button>
+      <div class="profile-shortcuts"><button type="button" onclick="openProfileSection('BUYIT Money')"><i class="fas fa-wallet"></i><span>BUYIT Money</span></button><button type="button" onclick="openProfileSection('Support')"><i class="fas fa-headset"></i><span>Support</span></button><button type="button" onclick="openProfileSection('Payments')"><i class="fas fa-credit-card"></i><span>Payments</span></button></div>
+      <button class="profile-row profile-update" type="button" onclick="openProfileSection('App update')"><i class="fas fa-arrows-rotate"></i>App Update Available <span class="profile-version">v1.0.0</span><i class="fas fa-chevron-right"></i></button>
+      <div class="profile-appearance"><button class="profile-section-title" type="button" aria-expanded="true" onclick="this.parentElement.classList.toggle('collapsed');this.setAttribute('aria-expanded',String(!this.parentElement.classList.contains('collapsed')))">Appearance <i class="fas fa-chevron-up"></i></button><div class="appearance-options"><button data-appearance="light" class="selected" aria-pressed="true" onclick="setAppearance('light')"><i class="far fa-sun"></i>Light theme<span></span></button></div></div>
+      <button class="profile-row profile-highlight" type="button" onclick="openProfileSection('Content preferences')"><i class="fas fa-sliders"></i>Content preferences <span class="profile-new">New</span><i class="fas fa-chevron-right"></i></button>
+      <button class="profile-row" type="button" onclick="openProfileSection('BUYIT Credit Card')"><i class="far fa-credit-card"></i>BUYIT Credit Card<i class="fas fa-chevron-right"></i></button>
+      <h3 class="profile-group-label">YOUR INFORMATION</h3>
+      <button class="profile-row" type="button" onclick="loadCustomerOrders();document.getElementById('profile-orders').scrollIntoView({behavior:'smooth'})"><i class="fas fa-receipt"></i>Your orders<i class="fas fa-chevron-right"></i></button>
+      <button class="profile-row" type="button" onclick="closeModal('account-modal');toggleWishlistView()"><i class="far fa-heart"></i>Your wishlist<i class="fas fa-chevron-right"></i></button>
+      <button class="profile-row" type="button" onclick="openProfileSection('Bookmarked recipes')"><i class="fas fa-utensils"></i>Bookmarked recipes<i class="fas fa-chevron-right"></i></button>
+      <button class="profile-row" type="button" onclick="openProfileSection('Your prescriptions')"><i class="far fa-file-lines"></i>Your prescriptions<i class="fas fa-chevron-right"></i></button>
+      <button class="profile-row" type="button" onclick="openProfileSection('Address book')"><i class="far fa-address-book"></i>Address book<i class="fas fa-chevron-right"></i></button>
+      <button class="profile-row" type="button" onclick="openProfileSection('GST details')"><i class="far fa-file-lines"></i>GST details<i class="fas fa-chevron-right"></i></button>
+      <button class="profile-row" type="button" onclick="openProfileSection('Gift cards')"><i class="far fa-credit-card"></i>E-gift cards<i class="fas fa-chevron-right"></i></button>
+      <h3 class="profile-group-label">BUYIT FOUNDATION</h3><button class="profile-row" type="button" onclick="openProfileSection('Community impact')"><i class="fas fa-hands-holding-circle"></i>Community impact<i class="fas fa-chevron-right"></i></button><button class="profile-row" type="button" onclick="openProfileSection('Donation receipt')"><i class="far fa-file-lines"></i>Get donation receipt<i class="fas fa-chevron-right"></i></button>
+      <h3 class="profile-group-label">PAYMENT AND COUPONS</h3><button class="profile-row" type="button" onclick="openProfileSection('Payment settings')"><i class="far fa-credit-card"></i>Payment settings<i class="fas fa-chevron-right"></i></button><button class="profile-row" type="button" onclick="openProfileSection('Your collected rewards')"><i class="fas fa-percent"></i>Your collected rewards<i class="fas fa-chevron-right"></i></button>
+      <h3 class="profile-group-label">OTHER INFORMATION</h3><button class="profile-row" type="button" onclick="openProfileSection('Share the app')"><i class="fas fa-arrow-up-from-bracket"></i>Share the app<i class="fas fa-chevron-right"></i></button><button class="profile-row" type="button" onclick="openProfileSection('About BUYIT')"><i class="fas fa-circle-info"></i>About us<i class="fas fa-chevron-right"></i></button><button class="profile-row" type="button" onclick="openProfileSection('Sell on BUYIT')"><i class="fas fa-store"></i>Sell on BUYIT<i class="fas fa-chevron-right"></i></button><button class="profile-row" type="button" onclick="openProfileSection('Account privacy')"><i class="fas fa-lock"></i>Account privacy<i class="fas fa-chevron-right"></i></button><button class="profile-row" type="button" onclick="openProfileSection('Notification preferences')"><i class="far fa-bell"></i>Notification preferences<i class="fas fa-chevron-right"></i></button>
+      <div id="profile-orders"><div class="account-orders-head"><b>Recent orders</b><button type="button" onclick="loadCustomerOrders()">Refresh</button></div><div id="customer-order-list" class="customer-order-list" aria-live="polite">Sign in to see your order history.</div></div>
+      <button class="profile-row profile-logout" onclick="signOutCustomer()"><i class="fas fa-arrow-right-from-bracket"></i>Log out<i class="fas fa-chevron-right"></i></button><div class="profile-wordmark">BUYIT <small>v1.0.0 · Good things, close by.</small></div>
+    </div>
   </div>
 </div>
 
@@ -194,28 +269,54 @@
   <main class="main-content">
 
     <nav class="aisle-nav" aria-label="Shop categories">
-      <button class="aisle-link active" data-aisle="all"><span>✦</span> All</button>
-      <button class="aisle-link" data-aisle="snacks"><span>☕</span> Cafe</button>
-      <button class="aisle-link" data-aisle="household"><span>⌂</span> Home</button>
-      <button class="aisle-link" data-aisle="bakery"><span>♧</span> Bakery</button>
-      <button class="aisle-link" data-aisle="vegetables"><span>◉</span> Fresh</button>
-      <button class="aisle-link" data-aisle="electronics"><span>♫</span> Electronics</button>
-      <button class="aisle-link" data-aisle="personal"><span>◇</span> Beauty</button>
-      <button class="aisle-link" data-aisle="health-pharma"><span>＋</span> Pharmacy</button>
+      <button class="aisle-link active" data-aisle="all"><i class="fas fa-bag-shopping" aria-hidden="true"></i> All</button>
+      <button class="aisle-link" data-theme-choice="christmas"><i class="far fa-star" aria-hidden="true"></i> Christmas</button>
+      <button class="aisle-link" data-theme-choice="winter"><i class="far fa-snowflake" aria-hidden="true"></i> Winter</button>
+      <button class="aisle-link" data-aisle="electronics"><i class="fas fa-headphones" aria-hidden="true"></i> Electronics</button>
+      <button class="aisle-link" data-aisle="personal"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Beauty</button>
     </nav>
+
+    <section class="unserviceable-page" id="unserviceable-page" aria-labelledby="unserviceable-title" hidden>
+      <div class="unserviceable-intro">
+        <p>We are not delivering<br>to this area yet</p>
+        <span>Select another delivery location</span>
+        <div class="unserviceable-art" aria-hidden="true"><span>🐕</span><i class="fas fa-location-dot"></i><span>🧍🏻‍♀️</span></div>
+      </div>
+      <section class="saved-addresses" aria-labelledby="saved-address-heading">
+        <h2 id="saved-address-heading">Your saved addresses</h2>
+        <div id="saved-address-list"></div>
+        <button class="saved-address-action" type="button" onclick="openModal('location-modal')">View all addresses</button>
+      </section>
+      <section class="gift-suggestions">
+        <h2>Send e-gift cards instantly</h2><p>Thoughtful gifts for your loved ones</p>
+        <div class="gift-suggestion-cards"><article>🎁<b>Gift something special</b><button type="button" onclick="openProfileSection('E-gift cards')">Explore gifts</button></article><article>💳<b>Quick and easy gifting</b><button type="button" onclick="openProfileSection('E-gift cards')">Explore gifts</button></article><article>✨<b>For every occasion</b><button type="button" onclick="openProfileSection('E-gift cards')">Explore gifts</button></article></div>
+      </section>
+    </section>
 
     <!-- HERO -->
     <div class="hero-grid">
       <div class="hero-card hero-main">
-        <div class="hero-badge">THE GOOD-THINGS MARKET</div>
-        <h1>Good things,<br/><span class="hero-highlight">close by.</span></h1>
-        <p>Everyday favourites from nearby stores, picked for your basket.</p>
+        <div class="hero-badge">🎄 &nbsp; WINTER MARKET</div>
+        <h1>Christmas magic,<br/><span class="hero-highlight">delivered fast.</span></h1>
+        <p>Festive treats, gifting and little joys for every celebration.</p>
         <button class="hero-cta" onclick="document.getElementById('products-grid').scrollIntoView({behavior:'smooth'})">
           Explore the aisles <i class="fas fa-arrow-right"></i>
         </button>
-        <div class="hero-art" aria-hidden="true"><span>🥑</span><span>🍊</span><span>🥬</span><span>🍓</span><span>🥖</span></div>
+        <div class="hero-art" aria-hidden="true"><span>🎅</span><span>🦌</span><span>🎁</span></div>
       </div>
     </div>
+
+    <section class="holiday-promos" aria-label="Christmas offers">
+      <div class="holiday-reward">🎁 <b>FREE rewards</b> on baking &amp; cake orders <i class="fas fa-chevron-right"></i></div>
+      <div class="holiday-promo-grid">
+        <article class="holiday-card stocking"><small>Christmas Decor</small><b>Trees starting<br>at ₹69</b><span>🧦 🎄</span></article>
+        <article class="holiday-card"><small>Starting at ₹99</small><b>Cakes &amp;<br>Chocolates</b><span>🍫 🍰</span></article>
+        <article class="holiday-card"><small>Up to 70% OFF</small><b>Gifting<br>Specials</b><span>🎁 🌺</span></article>
+        <article class="holiday-card"><small>Up to 55% OFF</small><b>Kids<br>Corner</b><span>🚗 🧸</span></article>
+        <article class="holiday-card"><small>Up to 55% OFF</small><b>Party<br>Essentials</b><span>🥤 🎉</span></article>
+      </div>
+    </section>
+    <aside class="secret-santa"><span>🎄</span><div><b>Let's play Secret Santa</b><small>Get ready for Christmas gifting!</small></div><button type="button" onclick="document.getElementById('products-grid').scrollIntoView({behavior:'smooth'})">Play</button></aside>
 
     <section class="category-browser" aria-labelledby="category-heading">
       <div class="category-browser-head"><div><span class="category-kicker">FIND YOUR FAVOURITES</span><h2 id="category-heading">Shop by Category</h2></div><button id="see-all-categories" type="button" aria-expanded="false">See All <i class="fas fa-chevron-right"></i></button></div>
@@ -270,9 +371,9 @@
         <span class="items-badge" id="product-count"></span>
       </div>
       <div class="sort-row">
-        <button class="sort-btn active">Relevance</button>
-        <button class="sort-btn">Price: Low to High</button>
-        <button class="sort-btn">Discount</button>
+        <button class="sort-btn active" data-sort="relevance">Relevance</button>
+        <button class="sort-btn" data-sort="price-asc">Price: Low to High</button>
+        <button class="sort-btn" data-sort="discount">Discount</button>
       </div>
     </div>
 
@@ -298,17 +399,16 @@
     </div>
 
     <div class="cp-footer" id="cart-panel-footer" style="display:none">
-      <div class="coupon-box">
-        <i class="fas fa-ticket"></i>
-        <span>Apply coupon code</span>
-        <i class="fas fa-chevron-right"></i>
-      </div>
+      <div class="coupon-box"><i class="fas fa-ticket"></i><input id="coupon-code-panel" maxlength="24" placeholder="Coupon code"/><button type="button" onclick="applyCoupon('panel')">Apply</button><button type="button" class="coupon-remove" onclick="removeCoupon()" aria-label="Remove coupon">×</button></div>
+      <p class="coupon-status" id="coupon-status-panel" role="status"></p>
       <div class="bill-box">
         <div class="bill-line"><span>Item Total</span><span id="item-total">₹0</span></div>
+        <div class="bill-line coupon-discount-row" id="panel-discount-row" hidden><span>Coupon discount</span><span id="panel-coupon-discount">−₹0</span></div>
         <div class="bill-line"><span>Delivery Fee</span><span class="green-text">FREE</span></div>
         <div class="bill-line"><span>Platform Fee</span><span>₹5</span></div>
         <div class="bill-line bill-total"><span>To Pay</span><span id="grand-total">₹0</span></div>
       </div>
+      <label class="payment-choice">Payment method<select id="payment-method-panel"><option value="razorpay">UPI, cards, net banking or wallet</option><option value="cod">Cash on delivery</option></select></label>
       <button class="checkout-btn" onclick="checkout()">
         <span><b id="checkout-count">0</b> items · <b id="checkout-price">₹0</b></span>
         <span>Proceed to Pay <i class="fas fa-arrow-right"></i></span>
@@ -328,7 +428,12 @@
   </div>
   <div class="drawer-items" id="cart-drawer-items"></div>
   <div class="drawer-footer" id="cart-drawer-footer" style="display:none">
+    <div class="coupon-box"><i class="fas fa-ticket"></i><input id="coupon-code-drawer" maxlength="24" placeholder="Coupon code"/><button type="button" onclick="applyCoupon('drawer')">Apply</button><button type="button" class="coupon-remove" onclick="removeCoupon()" aria-label="Remove coupon">×</button></div>
+    <p class="coupon-status" id="coupon-status-drawer" role="status"></p>
+    <label class="payment-choice">Payment method<select id="payment-method-drawer"><option value="razorpay">UPI, cards, net banking or wallet</option><option value="cod">Cash on delivery</option></select></label>
     <div class="bill-line"><span>Item Total</span><span id="drawer-subtotal">₹0</span></div>
+    <div class="bill-line coupon-discount-row" id="drawer-discount-row" hidden><span>Coupon discount</span><span id="drawer-coupon-discount">−₹0</span></div>
+    <div class="bill-line bill-total"><span>To Pay</span><span id="drawer-total">₹0</span></div>
     <div class="bill-line"><span>Delivery</span><span class="green-text">FREE</span></div>
     <button class="checkout-btn" onclick="checkout()">Proceed to Pay <i class="fas fa-arrow-right"></i></button>
   </div>
@@ -342,6 +447,14 @@
   </div>
   <div class="bb-cta">View Cart <i class="fas fa-arrow-right"></i></div>
 </div>
+
+<nav class="mobile-bottom-nav" aria-label="Main navigation">
+  <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-house"></i><span>Home</span></button>
+  <button onclick="document.getElementById('products-grid').scrollIntoView({behavior:'smooth'})"><i class="fas fa-bag-shopping"></i><span>Order Again</span></button>
+  <button onclick="document.getElementById('category-heading').scrollIntoView({behavior:'smooth'})"><i class="fas fa-grip"></i><span>Categories</span></button>
+  <button onclick="document.getElementById('products-grid').scrollIntoView({behavior:'smooth'})"><i class="fas fa-print"></i><span>Print</span></button>
+  <button onclick="openAccount()"><i class="fas fa-user"></i><span>Profile</span></button>
+</nav>
 
 <!-- FOOTER -->
 <footer class="footer">
@@ -385,5 +498,6 @@
 </footer>
 
 <script src="script.js" defer></script>
+<script type="module" src="theme-engine.js"></script>
 </body>
 </html>

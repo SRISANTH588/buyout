@@ -1,0 +1,14 @@
+{
+  "id": "./index.html",
+  "name": "BUYIT Grocery Delivery",
+  "short_name": "BUYIT",
+  "description": "Everyday grocery favourites from nearby stores.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f8",
+  "theme_color": "#0c831f",
+  "icons": [
+    { "src": "./buyit-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

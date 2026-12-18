@@ -9,6 +9,12 @@ service cloud.firestore {
   match /users/{uid} { allow read: if signed() && (request.auth.uid==uid || admin()); allow create: if signed() && request.auth.uid==uid && request.resource.data.role=='customer'; allow update: if signed() && request.auth.uid==uid && request.resource.data.role==resource.data.role; allow delete: if admin(); }
   match /products/{id} { allow read: if resource.data.active==true || admin() || role('storeManager'); allow write: if admin(); }
   match /stores/{id} { allow read: if resource.data.active==true || admin(); allow write: if false; }
+  match /siteConfig/{id} { allow read: if id=='activeTheme'; allow write: if false; }
+  match /themes/{id} { allow read: if admin(); allow write: if false; }
+  match /themeHistory/{id} { allow read: if admin(); allow write: if false; }
+  match /coupons/{id} { allow read: if resource.data.active==true || admin(); allow write: if false; }
+  match /couponRedemptions/{id} { allow read: if admin() || (signed() && resource.data.customerId==request.auth.uid); allow write: if false; }
+  match /rateLimits/{id} { allow read, write: if false; }
   match /categories/{id} { allow read: if true; allow write: if admin(); }
   match /brands/{id} { allow read: if true; allow write: if admin(); }
   match /productVariants/{id} { allow read: if true; allow write: if admin(); }

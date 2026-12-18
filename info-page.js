@@ -1,3 +1,5 @@
+import "../theme-engine.js";
+
 let auth,db,fb;
 async function loadFirebase(){
  if(!fb){({auth,db,fb}=await import("../firebase/client.js"));}

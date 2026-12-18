@@ -33,6 +33,9 @@
     <div class="nav-item" data-page="vendors"><i class="fas fa-truck"></i> Vendors</div>
     <div class="nav-section">System</div>
     <div class="nav-item" data-page="settings"><i class="fas fa-gear"></i> Settings</div>
+    <div class="nav-item" data-page="themes" onclick="document.getElementById('theme-studio').scrollIntoView({behavior:'smooth'})"><i class="fas fa-wand-magic-sparkles"></i> AI Theme Studio</div>
+    <div class="nav-item" data-page="festival-calendar" onclick="document.getElementById('festival-calendar').scrollIntoView({behavior:'smooth'})"><i class="fas fa-calendar-days"></i> Festival Calendar</div>
+    <div class="nav-item" data-page="promotions" onclick="document.getElementById('promotion-management').scrollIntoView({behavior:'smooth'})"><i class="fas fa-ticket"></i> Promotions &amp; Coupons</div>
     <div class="nav-item" data-page="logs"><i class="fas fa-terminal"></i> Logs <span class="nav-badge yellow" id="sb-alerts">0</span></div>
   </nav>
   <div class="sidebar-footer">
@@ -219,6 +222,72 @@
       <div class="card-header"><span class="card-title">Officially listed stores</span></div>
       <div class="table-wrap"><table><thead><tr><th>Store</th><th>Address</th><th>Coordinates</th><th>Service radius</th><th>Status</th></tr></thead><tbody id="official-stores-table"><tr><td colspan="5">Sign in as an administrator to manage stores.</td></tr></tbody></table></div>
     </div>
+  </section>
+  <section class="page theme-studio" id="theme-studio" hidden style="padding:0 24px 32px">
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="fas fa-wand-magic-sparkles"></i> AI Festival Theme Studio</span><span class="theme-provenance" id="theme-provenance">Themes are only marked AI-generated after a successful API response.</span></div>
+      <div class="card-body theme-studio-grid">
+        <div>
+          <label class="theme-label" for="theme-preset-select">Curated starting point</label>
+          <div class="theme-actions"><select id="theme-preset-select"><option value="">Choose a curated preset</option></select><button class="btn btn-secondary" id="load-theme-preset">Load preset</button></div>
+          <label class="theme-label" for="theme-prompt">Describe the theme</label>
+          <textarea id="theme-prompt" rows="4" maxlength="1600" placeholder="Create a premium Sankranti theme with traditional kites, yellow and orange colors, rangoli-inspired shapes, and gentle animations."></textarea>
+          <div class="theme-actions"><button class="btn btn-primary" id="generate-theme"><i class="fas fa-sparkles"></i> Generate with AI</button><button class="btn btn-secondary" id="preview-theme" disabled>Preview / apply edits</button><button class="btn btn-secondary" id="save-theme-draft" disabled>Save draft</button></div>
+          <label class="theme-label" for="theme-config-editor">Theme configuration (editable JSON)</label>
+          <textarea id="theme-config-editor" rows="12" spellcheck="false" placeholder="AI-generated palette and layout settings appear here."></textarea>
+          <label class="theme-label" for="theme-image-prompt">Banner illustration prompt</label>
+          <textarea id="theme-image-prompt" rows="2" maxlength="1000" placeholder="A warm harvest sky with bright kites and subtle rangoli patterns."></textarea>
+          <div class="theme-actions"><button class="btn btn-secondary" id="generate-theme-image" disabled><i class="fas fa-image"></i> Generate artwork</button><button class="btn btn-secondary" id="restore-theme">Restore published theme</button></div>
+          <p id="theme-studio-message" role="status" aria-live="polite"></p>
+        </div>
+        <div class="theme-preview-shell" id="theme-preview-shell">
+          <div class="theme-preview-head"><b>Live theme preview</b><div><button type="button" data-preview-size="desktop" class="active">Desktop</button><button type="button" data-preview-size="mobile">Mobile</button></div></div>
+          <div class="theme-preview" id="theme-preview"><div class="theme-preview-banner">BUYIT · GOOD THINGS, CLOSE BY</div><div class="theme-preview-content"><span>THE SEASONAL MARKET</span><h2 id="theme-preview-title">Your theme preview</h2><p id="theme-preview-subtitle">Generate a theme to see its colors and campaign banner.</p><button>Explore favourites</button></div><div class="theme-preview-product"><span>🥭</span><b>Seasonal favourite</b><small>Fresh picks, ready for your basket</small></div></div>
+          <img id="theme-preview-image" alt="AI-generated theme banner preview" hidden/>
+        </div>
+      </div>
+    </div>
+    <div class="card theme-library-card">
+      <div class="card-header"><span class="card-title">Theme library and schedule</span><button class="btn btn-secondary btn-sm" id="automatic-theme-mode">Use automatic schedule</button></div>
+      <div class="card-body"><div id="theme-library" class="theme-library"><p>Administrator sign-in required to load themes.</p></div></div>
+    </div>
+    <div class="card" id="festival-calendar" style="margin-top:18px">
+      <div class="card-header"><span class="card-title"><i class="fas fa-calendar-days"></i> Configurable festival calendar</span></div>
+      <div class="card-body">
+        <p style="margin-bottom:14px;color:var(--text2)">Enter dates verified by your team for the selected region. Dates are not inferred by AI.</p>
+        <form id="theme-schedule-form" class="theme-schedule-form">
+          <label class="theme-label">Saved theme<select id="schedule-theme-select" required><option value="">Save a draft first</option></select></label>
+          <label class="theme-label">Country / market<select id="schedule-country"><option value="IN">India</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="AE">United Arab Emirates</option><option value="OTHER">Other</option></select></label>
+          <label class="theme-label">Region<input id="schedule-region" maxlength="80" placeholder="Telangana, India"/></label>
+          <label class="theme-label">Starts<input id="schedule-start" type="datetime-local" required/></label>
+          <label class="theme-label">Ends<input id="schedule-end" type="datetime-local" required/></label>
+          <button class="btn btn-primary" type="submit"><i class="fas fa-calendar-check"></i> Schedule theme</button>
+        </form>
+        <div id="theme-schedule-message" role="status"></div>
+      </div>
+    </div>
+    <div class="card theme-history-card">
+      <div class="card-header"><span class="card-title">Theme history</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Theme</th><th>Action</th><th>Region</th><th>Time</th><th>Restore</th></tr></thead><tbody id="theme-history-table"><tr><td colspan="5">No theme history loaded.</td></tr></tbody></table></div>
+    </div>
+  </section>
+  <section class="page" id="promotion-management" hidden style="padding:0 24px 32px">
+    <div class="card"><div class="card-header"><span class="card-title"><i class="fas fa-ticket"></i> Coupon management</span></div>
+      <div class="card-body"><p style="margin-bottom:14px;color:var(--text2)">Create server-validated offers. Each customer can redeem a code once; failed online checkouts release that redemption.</p>
+        <form id="coupon-admin-form" class="theme-schedule-form">
+          <label class="theme-label">Coupon code<input name="code" minlength="3" maxlength="24" pattern="[A-Za-z0-9_-]{3,24}" required placeholder="FRESH20"/></label>
+          <label class="theme-label">Discount<select name="discountType"><option value="percent">Percentage</option><option value="fixed">Fixed amount (₹)</option></select></label>
+          <label class="theme-label">Value<input name="value" type="number" min="1" step="1" required value="10"/></label>
+          <label class="theme-label">Minimum basket (₹)<input name="minimumSubtotal" type="number" min="0" step="1" value="0"/></label>
+          <label class="theme-label">Maximum discount (₹)<input name="maxDiscount" type="number" min="0" step="1" value="0"/></label>
+          <label class="theme-label">Total redemptions limit<input name="maxRedemptions" type="number" min="0" step="1" value="0"/><small>0 means unlimited</small></label>
+          <label class="theme-label">Starts<input name="startsAt" type="datetime-local" required/></label>
+          <label class="theme-label">Ends<input name="endsAt" type="datetime-local" required/></label>
+          <button class="btn btn-primary" type="submit">Create coupon</button>
+        </form><p id="coupon-admin-message" role="status"></p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px"><div class="card-header"><span class="card-title">Current coupons</span></div><div class="table-wrap"><table><thead><tr><th>Code</th><th>Offer</th><th>Minimum</th><th>Uses</th><th>Dates</th><th>Status</th><th>Action</th></tr></thead><tbody id="coupons-admin-table"><tr><td colspan="7">Administrator sign-in required.</td></tr></tbody></table></div></div>
   </section>
 </div>
 

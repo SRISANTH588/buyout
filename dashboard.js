@@ -1,5 +1,7 @@
 import { auth } from "../firebase/client.js";
 import { currentProfile, subscribeRoleCollection } from "./roles.js";
+import { setupThemeStudio } from "./theme-studio.js";
+import { setupPromotionManagement } from "./promotion-management.js";
 
 const role=window.location.pathname.includes('admin')?'admin':window.location.pathname.includes('store')?'storeManager':window.location.pathname.includes('partner')?'rider':window.location.pathname.includes('warehouse')?'warehouse':'supplier';
 const statusLabel={order_placed:'New',order_accepted:'Accepted',picking_started:'Picking',picking_completed:'Picked',packing_started:'Packing',packed:'Packed',ready_for_pickup:'Ready',picked_up:'Picked up',out_for_delivery:'On the way',delivered:'Delivered',cancelled:'Cancelled',delivery_failed:'Failed'};
@@ -40,6 +42,8 @@ async function boot(){
   if(!user){document.body.dataset.auth='required';const panel=document.createElement('div');panel.className='config-notice';panel.innerHTML='<b>Staff sign-in required</b><p>Use an approved staff account to access live operations.</p><button id="staff-login">Sign in by phone</button>';document.querySelector('.main')?.prepend(panel);panel.querySelector('button').onclick=async()=>{const phone=prompt('Phone number with country code');if(!phone)return;const {requestPhoneCode,confirmPhoneCode}=await import('./auth.js');await requestPhoneCode(phone);const code=prompt('Verification code');if(code)await confirmPhoneCode(code);};return;}
   const profile=await currentProfile();if(!profile||profile.role!==role&&profile.role!=='admin'){toast('This account does not have access to this dashboard.');return;}
   await setupStoreOnboarding(profile);
+  await setupThemeStudio(profile);
+  await setupPromotionManagement(profile);
   document.querySelectorAll('tbody[id]').forEach(el=>el.innerHTML='<tr><td colspan="8">Loading live records…</td></tr>');
   let orders=[],inventory=[],deliveries=[];
   const render=()=>{
