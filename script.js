@@ -60,7 +60,7 @@ let cart = (()=>{
   } catch { return {}; }
 })();
 let wishlist = new Set((()=>{try{return JSON.parse(localStorage.getItem("buyit-wishlist")||"[]").map(String);}catch{return [];}})());
-let currentCategory = "all";
+let currentCategory = new URLSearchParams(location.search).get("category")||"all";
 let wishlistOnly = false;
 let currentSort = "relevance";
 let deliveryAddress = {label:"Home", addressLine:"Hyderabad, Telangana"};
@@ -589,7 +589,7 @@ if (launchSplash) {
 }
 window.setTimeout(beginLocationSetup,2750);
 
-renderProducts(products);
+if(currentCategory!=="all")filterCategory(currentCategory,null);else renderProducts(products);
 syncCart();
 syncWishlistButton();
 
