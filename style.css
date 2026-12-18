@@ -1256,3 +1256,37 @@ body:has(.holiday-promos) .secret-santa { background:#f5faf5!important; border-c
   .modal-box { max-height:calc(100dvh - 24px); overflow-y:auto; border-radius:22px!important; }
 }
 
+/* Final mobile theme overrides also win over a remotely published Christmas theme. */
+@media(max-width:760px) {
+  body[data-theme="christmas"],
+  body[data-theme="christmas"] .page-body,
+  body[data-theme="christmas"] .page-body > .main-content { background:#fff!important; color:#202124!important; }
+  body[data-theme="christmas"] .navbar { background:#fff!important; border-bottom:1px solid #eceef0!important; box-shadow:0 2px 12px #1e293b0b!important; }
+  body[data-theme="christmas"] .nav-location,
+  body[data-theme="christmas"] .nav-icon-btn,
+  body[data-theme="christmas"] .nav-location .loc-place,
+  body[data-theme="christmas"] .nav-location .loc-place .fa-chevron-down { color:#202124!important; }
+  body[data-theme="christmas"] .nav-location .loc-deliver { color:#626873!important; }
+  body[data-theme="christmas"] .nav-location .loc-deliver strong { color:#202124!important; font-size:1rem!important; }
+  body[data-theme="christmas"] .nav-location #delivery-kicker,
+  body[data-theme="christmas"] .nav-location .delivery-distance,
+  body[data-theme="christmas"] .nav-rewards,
+  body[data-theme="christmas"] .wishlist-nav-btn { display:none!important; }
+  body[data-theme="christmas"] .nav-right { position:static!important; grid-column:2!important; grid-row:1!important; display:flex!important; gap:8px!important; }
+  body[data-theme="christmas"] .nav-right .nav-icon-btn[title="Account"] { background:#f0f2f3!important; color:#202124!important; }
+  body[data-theme="christmas"] .nav-cart-btn { min-width:58px!important; padding:8px 10px!important; }
+  body[data-theme="christmas"] .nav-search { background:#f5f6f7!important; border:1px solid #e7e9ec!important; }
+  body[data-theme="christmas"] .nav-search input,
+  body[data-theme="christmas"] .nav-search i { color:#42464d!important; }
+  body[data-theme="christmas"] .voice-search { background:transparent!important; color:#42464d!important; }
+  body[data-theme="christmas"] .aisle-nav { background:#fff!important; border-bottom:1px solid #eff0f2!important; }
+  body[data-theme="christmas"] .aisle-link { color:#525761!important; }
+  body[data-theme="christmas"] .aisle-link.active { color:#147a35!important; border-color:#147a35!important; }
+  body[data-theme="christmas"] .page-body > .main-content { padding-top:222px!important; }
+  body[data-theme="christmas"] .hero-main { min-height:230px!important; height:auto!important; padding:23px 18px!important; border:0!important; border-radius:20px!important; background:linear-gradient(135deg,#edf8ef,#f8fbf6)!important; color:#1c3322!important; }
+  body[data-theme="christmas"] .hero-main h1 { max-width:72%; color:#17251a!important; font-size:clamp(1.85rem,8vw,2.45rem)!important; }
+  body[data-theme="christmas"] .hero-main p { max-width:70%; color:#536458!important; font-size:.78rem!important; }
+  body[data-theme="christmas"] .hero-highlight { color:#16823a!important; }
+  body[data-theme="christmas"] .products-header { color:#202124!important; }
+}
+
