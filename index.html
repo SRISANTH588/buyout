@@ -449,11 +449,13 @@
 </div>
 
 <nav class="mobile-bottom-nav" aria-label="Main navigation">
-  <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-house"></i><span>Home</span></button>
-  <button onclick="document.getElementById('products-grid').scrollIntoView({behavior:'smooth'})"><i class="fas fa-bag-shopping"></i><span>Order Again</span></button>
-  <button onclick="document.getElementById('category-heading').scrollIntoView({behavior:'smooth'})"><i class="fas fa-grip"></i><span>Categories</span></button>
-  <button onclick="document.getElementById('products-grid').scrollIntoView({behavior:'smooth'})"><i class="fas fa-print"></i><span>Print</span></button>
-  <button onclick="openAccount()"><i class="fas fa-user"></i><span>Profile</span></button>
+  <div class="mobile-dock-links">
+    <button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-house"></i><span>Home</span></button>
+    <button onclick="document.getElementById('products-grid').scrollIntoView({behavior:'smooth'})"><i class="fas fa-bag-shopping"></i><span>Order Again</span></button>
+    <button onclick="document.getElementById('category-heading').scrollIntoView({behavior:'smooth'})"><i class="fas fa-grip"></i><span>Categories</span></button>
+    <button onclick="document.getElementById('products-grid').scrollIntoView({behavior:'smooth'})"><i class="fas fa-print"></i><span>Print</span></button>
+  </div>
+  <a class="dock-zomato" href="https://www.zomato.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Zomato">zomato <i class="fas fa-arrow-up-right-from-square"></i></a>
 </nav>
 
 <!-- FOOTER -->
