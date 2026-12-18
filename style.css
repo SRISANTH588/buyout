@@ -1168,10 +1168,15 @@ body[data-theme="christmas"] .category-card b { color:#fff3dc; padding:0 5px 6px
 html[data-appearance="dark"] .aisle-nav { background:#90091d!important; }
 html[data-appearance="dark"] .aisle-link { color:#fff5ed!important; }
 html[data-appearance="dark"] .aisle-link.active { color:#fff!important; }
-body:has(.holiday-promos) { background:#790817; color:#fff4e8; }
-body:has(.holiday-promos) .page-body { background:#790817; }
-body:has(.holiday-promos) .navbar { background:#90091d!important; }
-body:has(.holiday-promos) .aisle-nav { background:#90091d; border-color:#a32c3c; }
+body:has(.holiday-promos) { background:#fff!important; color:#1c1c1c!important; }
+body:has(.holiday-promos) .page-body { background:#fff!important; }
+body:has(.holiday-promos) .navbar { background:#fff!important; border-color:#ebebeb!important; color:#1c1c1c!important; }
+body:has(.holiday-promos) .navbar .logo-main,body:has(.holiday-promos) .navbar .loc-place,body:has(.holiday-promos) .navbar .nav-icon-btn { color:#1c1c1c!important; }
+body:has(.holiday-promos) .nav-search { background:#f7f7f8!important; border-color:#e5e5e5!important; }
+body:has(.holiday-promos) .nav-search input,body:has(.holiday-promos) .nav-search i { color:#4a4a4a!important; }
+body:has(.holiday-promos) .aisle-nav { background:#fff!important; border-color:#e8e8ed!important; }
+body:has(.holiday-promos) .aisle-link { color:#454545!important; }
+body:has(.holiday-promos) .aisle-link.active { color:#0c831f!important; border-color:#0c831f!important; }
 body:has(.holiday-promos) .hero-main { min-height:clamp(220px,22vw,330px); padding:clamp(24px,4vw,56px); border:3px ridge #d2ae62; border-radius:14px; background:radial-gradient(circle at 75% 30%,#17654d 0,transparent 40%),linear-gradient(120deg,#075347,#082e30)!important; color:#fff5dd; }
 body:has(.holiday-promos) .hero-main h1 { color:#fff7e8; }
 body:has(.holiday-promos) .hero-main p { color:#fff0cb; }
@@ -1193,8 +1198,12 @@ body:has(.holiday-promos) .secret-santa div { display:grid; gap:6px; }
 body:has(.holiday-promos) .secret-santa b { font-size:1rem; }
 body:has(.holiday-promos) .secret-santa small { font-size:.85rem; }
 body:has(.holiday-promos) .secret-santa button { margin-left:auto; border:1px solid #f1d080; border-radius:22px; padding:9px 18px; background:#8c1321; color:#fff1d6; font-weight:800; }
-body:has(.holiday-promos) .category-browser-head h2,body:has(.holiday-promos) .category-card { color:#fff5e8; }
-body:has(.holiday-promos) .category-card { background:linear-gradient(150deg,#9a1828,#570716); }
+body:has(.holiday-promos) .category-browser-head h2 { color:#1c1c1c!important; }
+body:has(.holiday-promos) .category-card { background:#fff!important; color:#1c1c1c!important; box-shadow:0 5px 14px #00000012!important; }
+body:has(.holiday-promos) .category-card b { color:#1c1c1c!important; }
+body:has(.holiday-promos) .holiday-card { background:#fff!important; border:1px solid #ebebeb; color:#1c1c1c!important; box-shadow:0 5px 14px #00000012!important; }
+body:has(.holiday-promos) .holiday-reward { background:#f7f7f8!important; border-color:#e5e5e5!important; color:#303030!important; }
+body:has(.holiday-promos) .secret-santa { background:#f5faf5!important; border-color:#dceadd!important; color:#263326!important; }
 @media(max-width:760px) {
   .navbar .nav-location { width:100%;max-width:100%; }
   .navbar .nav-location .loc-place { max-width:100%; }
