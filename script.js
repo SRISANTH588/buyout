@@ -457,6 +457,7 @@ let customerCoordinates = null;
 let activeServiceStores = [];
 let serviceStoresLoaded = false;
 let pendingLocationCoordinates = null;
+let locationPromptSkipped = false;
 function setServiceStatus(message, state="") {
   const status=document.getElementById("location-service-status");
   if (!status) return;
@@ -522,6 +523,7 @@ function requestCustomerLocation() {
   },{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
 }
 function skipLocation() {
+  locationPromptSkipped=true;
   document.getElementById("location-text").textContent="Choose delivery location";
   document.getElementById("delivery-kicker").textContent="Set delivery location";
   document.getElementById("delivery-eta").textContent="Check availability";
@@ -530,6 +532,7 @@ function skipLocation() {
   closeModal("location-modal");
 }
 function beginLocationSetup() {
+  if(locationPromptSkipped)return;
   const saved=localStorage.getItem("buyit-customer-location");
   if(saved){checkSavedLocation();return;}
   openModal("location-modal");
